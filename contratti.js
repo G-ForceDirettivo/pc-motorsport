@@ -2,9 +2,9 @@
 // w: 't' tecnico, 'p' pilota. k: ruolo del tecnico o id del pilota.
 const fas=()=>C().pil, qPil=d=>cl((d.ritmo-fas()[0])/(fas()[1]-fas()[0]),0,1.15), qTec=p=>cl((p.ab-50)/42,0,1.1);
 const valQ=p=>p.ruolo?qTec(p):qPil(p);
-const salM=p=>p.ruolo?rs((.3+Math.pow(Math.max(0,p.ab-50)/40,2)*4*(p.ruolo==='dt'?1.4:1))*C().eur):rs(S.cat==='f1'?.5+Math.pow(qPil(p),3)*42:C().sal*(.7+Math.pow(qPil(p),2)*(S.cat==='wec'?9:4)));
+const salM=p=>p.ruolo?rz((.3+Math.pow(Math.max(0,p.ab-50)/40,2)*4*(p.ruolo==='dt'?1.4:1))*C().eur):rz(S.cat==='f1'?.5+Math.pow(qPil(p),3)*42:C().sal*(.7+Math.pow(qPil(p),2)*(S.cat==='wec'?9:4)));
 const eta=p=>p.ruolo?1:p.eta<24?1.45:p.eta>33?.55:1;
-const valM=p=>rs((p.ruolo?salM(p)*1.6:(.35+Math.pow(qPil(p),2.2)*(S.cat==='f1'?30:9))*C().eur*eta(p))*(.55+.25*Math.max(1,p.con)));
+const valM=p=>rz((p.ruolo?salM(p)*1.6:(.35+Math.pow(qPil(p),2.2)*(S.cat==='f1'?30:9))*C().eur*eta(p))*(.55+.25*Math.max(1,p.con)));
 const slotDi=id=>pilMiei().indexOf(id);
 // quello che si vede di chi non lavora per te dipende dal tuo occhio per il talento
 const vista=(p,v)=>{ const w=Math.max(0,9-ab('tal')); if(!w) return ''+Math.round(v); const h=[...String(p.id)+p.eta].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7),o=((h>>>3)%100/100-.5)*w*.9; return Math.round(cl(v+o-w/2,40,99))+'-'+Math.round(cl(v+o+w/2,41,99)); };
@@ -14,13 +14,13 @@ const sqDi=id=>{ for(const k of Object.keys(CAT)) for(const t of mondo(k)) if(fl
 function pers(q){ return q.tipo==='rin'?(q.w==='t'?staff(q.k):S.drv[q.k]):q.w==='p'?S.drv[q.k]:q.tipo==='lib'?S.merc.find(m=>m.id===q.k):S.teams.find(t=>t.nome===q.da).staff[q.ruolo]; }
 function entra(t,p,o){ if(t.w==='t'){ const v=staff(p.ruolo); if(t.tipo==='acq'){ const T=S.teams.find(z=>z.nome===t.da); perde(T,p.ruolo); } else S.merc=S.merc.filter(m=>m!==p); buona(v); v.int=40; S.merc.push(v); S.staff[p.ruolo]=p; T0().staff=S.staff; p.int=Math.round(48+ab('lead')*1.5); p.sta=10; psi(p); return p.nome+' '+p.cogn+' lavora per te'; }
   const v=pilMiei()[t.slot],V=S.drv[v]; if(t.tipo==='acq'){ const sc=t.fee&&t.fee.sc&&t.serie===S.cat; togli(t.k,sc?v:pescaRiserva(t.serie,t.k)); metti(t.slot,t.k); if(!sc){ buona(V); S.liberi.push(v); } else V.con=2; } else { S.liberi=S.liberi.filter(x=>x!==t.k); buona(V); S.liberi.push(v); metti(t.slot,t.k); } delete S.vend[v]; p.mor=74; p.ex=1; return p.nome+' corre per te'; }
-const buonus=p=>rs(p.sal*Math.max(1,p.con)*.4);
-function buona(p){ S.soldi=r1(S.soldi-buonus(p)); }            // buonuscita a chi lascia prima della scadenza
+const buonus=p=>rz(p.sal*Math.max(1,p.con)*.4);
+function buona(p){ S.soldi=r2(S.soldi-buonus(p)); }            // buonuscita a chi lascia prima della scadenza
 function pescaRiserva(k,no){ const l=libK(k).filter(x=>x!==no).sort((a,b)=>S.drv[b].ritmo-S.drv[a].ritmo); const id=l[0]; if(!id) return null; if(k===S.cat) S.liberi=S.liberi.filter(x=>x!==id); else S.lib[k]=S.lib[k].filter(x=>x!==id); S.drv[id].con=1; return id; }
 function perde(T,ruolo){ T.staff[ruolo]=mkStaff(ruolo,{f3:55,f2:60,f1:68,wec:68}[S.cat]); if(ruolo==='st') T.st-=4; if(ruolo==='mec') T.box-=4; if(ruolo==='ip') T.ip-=4; if(ruolo==='dt') T.auto[0]-=1; if(ruolo==='pu') T.auto[1]-=1; }
 function vice(ruolo){ const v=staff(ruolo),n=mkStaff(ruolo,Math.max(52,v.ab-9)); n.int=52; n.con=1; S.staff[ruolo]=n; T0().staff=S.staff; psi(n); return n; }
 function rimpiazza(id,sost){ const s=slotDi(id),ok=sost&&S.liberi.includes(sost); if(ok){ S.liberi=S.liberi.filter(x=>x!==sost); S.drv[sost].con=1; } const n=ok?sost:pescaRiserva(S.cat,id)||genPil(S.cat,.3); metti(s,n); S.drv[n].mor=70; psi(S.drv[n]); return S.drv[n]; }
-function svincola(w,k){ const p=w==='t'?staff(k):S.drv[k],c=buonus(p); if(S.soldi<c) return 'Non hai abbastanza soldi per la buonuscita'; S.soldi=r1(S.soldi-c); let n; if(w==='t'){ n=vice(k); p.int=35; S.merc.push(p); } else { n=rimpiazza(k); S.liberi.push(k); p.con=1; } delete S.vend[k]; RK.forEach(z=>dInt(z,-2)); return nomeP(p)+' è libero. Al suo posto '+nomeP(n); }
+function svincola(w,k){ const p=w==='t'?staff(k):S.drv[k],c=buonus(p); if(S.soldi<c) return 'Non hai abbastanza soldi per la buonuscita'; S.soldi=r2(S.soldi-c); let n; if(w==='t'){ n=vice(k); p.int=35; S.merc.push(p); } else { n=rimpiazza(k); S.liberi.push(k); p.con=1; } delete S.vend[k]; RK.forEach(z=>dInt(z,-2)); return nomeP(p)+' è libero. Al suo posto '+nomeP(n); }
 
 // --- cessioni: le altre squadre si fanno avanti da sole ---
 function organicoT(t){ const i=S.teams.indexOf(t); if(i>=0) organico(i); }

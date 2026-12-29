@@ -64,7 +64,7 @@ function pensaPilota(r,x,i,v){ if(x.gt||r.sc||x.k==='I'||r.lap%2){ if(r.sc||x.k=
 const dicoP=(r,x,t,b)=>r.msg.push({l:gv(r,r.lap),chi:'pil',n:x.eq?cogno(S.drv[x.eq[x.pi]]):cogno(S.drv[x.d]),t:vari(t[0].toUpperCase()+t.slice(1)),big:b||0});
 const MP={atk:[-.11,1.2,1.35],def:[-.05,1.08,1.1],ges:[.09,.82,.75],nor:[0,1,1]};
 // ordini dal muretto: ogni pilota risponde per conto suo, guardando la propria situazione
-function ordina(r,cosa){ if(r.chiam<1||r.fine) return; r.chiam--; const ip=staff('ip'),m=r.cars.filter(x=>x.t===0&&!x.out); usa('str'); const chiP=x=>x.eq?S.drv[x.eq[x.pi]]:S.drv[x.d];
+function ordina(r,cosa,solo){ if(solo){ if(r.fine||solo.out) return; if(cosa==='nor'){ solo.modo=0; solo.mg=0; dicoP(r,solo,'ricevuto, torno al mio ritmo.',0); return; } solo.ch=(solo.ch??3)-1; } else { if(r.chiam<1||r.fine) return; r.chiam--; } const ip=staff('ip'),m=solo?[solo]:r.cars.filter(x=>x.t===0&&!x.out); usa('str'); const chiP=x=>x.eq?S.drv[x.eq[x.pi]]:S.drv[x.d];
   const ok=r.f()<cl(.42+ip.int/260-(ip.car==='testardo'?.1:0)+(ab('str')+ab('lead'))*.018,0,.97);
   if(!ok){ dico(r,'ip',cosa==='spingi'?'Non sono d’accordo: con queste gomme spingere non paga. Restiamo sul piano.':cosa==='calma'?'Se rallentiamo adesso ci passano. Restiamo sul piano.':'Scambiarli ora ci fa perdere tempo a tutti e due. Lascio stare.',1); return; }
   const ob=x=>{ const d=chiP(x),p=psi(d); return r.f()<cl(.5+d.mor/240+ab('lead')*.022-p.ego/330+peso(d)/120,.1,.97); };

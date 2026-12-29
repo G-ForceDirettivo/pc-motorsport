@@ -34,8 +34,8 @@ const condFx=()=>COND[S.wk&&S.wk.co||'normale'][2];
 // imprevisti durante la gara, uguali per tutti
 function imprevisti(r,vivi){ const f=r.f,k=r.co||{},L=r.L,out=[]; if(r.sc) return; for(const x of vivi){ if(x.box) continue; const me=!x.t,u=f();
   if(r.lap===1){ if(u<.012){ x.pen=(x.pen||0)+5; dico(r,'dir',nomeX(x)+': partenza anticipata, 5 secondi di penalità.',me); } continue; }
-  const pg=.10*(1+(r.w||0)*1.8)*(k.inc||1)*(x.modo>0&&x.mg?1.6:1)*(1.6-x.duello/100)/L; if(u<pg){ const t=5+f()*8; x.gira=t; segna(r,{t:'giro',x:x.d,y:null}); dico(r,me?'ip':'dir',me?x.sig+' in testacoda! Riparte, ma ha perso '+Math.round(t)+' secondi.':x.sig+' in testacoda, riparte.',me); if(f()<.2) danno(x,f()<.5?'ala':'gom',.6); continue; }
-  if(u<pg+.022/L){ danno(x,'gom',1); dico(r,me?'mec':'dir',me?'Foratura per '+x.sig+', un detrito in pista.':x.sig+' ha forato.',me); continue; }
+  const pg=.10*(1+(r.w||0)*1.8)*(k.inc||1)*(x.modo>0&&x.mg?1.6:1)*(1.6-x.duello/100)/L; if(u<pg){ const t=5+f()*8; x.gira=t; segna(r,{t:'giro',x:x.d,y:null}); dico(r,me?'ip':'dir',me?x.sig+' in testacoda! Riparte, ma ha perso '+Math.round(t)+' secondi.':x.sig+' in testacoda, riparte.',me); if(f()<.26){ const kd=f(),q=kd<.34?'ala':kd<.6?'fon':kd<.8?'gom':'sos'; danno(x,q,q==='gom'?1:.15+f()*.4); } continue; }
+  const pf=.022/L*(r.det>=r.lap?4:1); if(u<pg+pf){ danno(x,'gom',1); dico(r,me?'mec':'dir',me?'Foratura per '+x.sig+', un detrito in pista.':x.sig+' ha forato.',me); continue; }
   if(u<pg+.022/L+.05*(k.pen||1)/L){ x.tl=(x.tl||0)+1; if(x.tl>1||f()<.4){ x.pen=(x.pen||0)+5; dico(r,'dir',nomeX(x)+': limiti della pista, 5 secondi di penalità.',me); } else if(me) dico(r,'dir',x.sig+': ultimo avvertimento per i limiti della pista.',1); continue; }
   if(u<pg+.022/L+.05*(k.pen||1)/L+.11*(k.mec||1)/L&&!x.cal){ x.cal=r.lap+r.m*3; if(me) dico(r,'pu','Temperature alte sulla macchina di '+x.sig+'.',0); }
   if(me&&f()<.03/L&&!r.muto){ r.muto=r.lap+Math.round(r.m*2.5); dico(r,'ip','La radio gracchia… non ci sentono. Per un po’ niente ordini.',1); } } if(r.muto&&r.lap>r.muto){ r.muto=0; dico(r,'ip','La radio è tornata.',1); } }

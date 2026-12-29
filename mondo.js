@@ -20,9 +20,8 @@ function creaMondi(){ // F2, F3 e WEC nascono insieme alla F1
     S.lib[k]=Array.from({length:7},()=>genPil(k,.15+R()*.5)); }
   S.gt=GTS.map((g,i)=>({id:'gt'+i,nome:g[0],col:g[1],acc:i%2?'#1b1d22':'#ffffff',sig:g[0].replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase(),liv:78+(i*5)%11,ritmo:80,duello:76,gomme:78,bagn:78,mor:65,auto:[80,80,80,82],st:75,box:75,ip:75,pun:0})); }
 function cambiaSerie(k){ if(k===S.cat) return; S.mondi[S.cat]=S.teams; S.lib[S.cat]=S.liberi; S.teams=S.mondi[k]; S.liberi=S.lib[k]; S.mondi[k]=null; S.lib[k]=null; S.cat=k; imposta(); }
-function simulaAltre(){ for(const k of Object.keys(CAT)) if(k!==S.cat){ const c=CAT[k],l=mondo(k).flatMap(t=>t.drv.map(d=>({t,d:S.drv[d]}))),n=c.cal?c.cal.length:24; l.forEach(x=>{ x.d.pun=0; x.t.pun=0; x.t.vitt=0; });
-  for(let g=0;g<n;g++) l.map(x=>({x,v:mediaT(x.t)*.03+x.d.ritmo*.024*c.kp+gau(R)*.34})).sort((a,b)=>b.v-a.v).slice(0,10).forEach(({x},i)=>{ x.d.pun+=c.punti[i]; x.t.pun+=c.punti[i]; if(!i){ x.d.vitt++; x.t.vitt++; } });
-  const sq=mondo(k).slice().sort((a,b)=>b.pun-a.pun); sq.forEach((t,i)=>t.pp=i+1); sq.forEach((t,i)=>{ for(let q=0;q<4;q++) t.auto[q]=cl(t.auto[q]+(.8+R()*.4)*3.24*c.dev*(.6+(i+1)/sq.length*.99)*(q===3?.7:1)*[.8,1,1.15][S.diff],0,97); }); S.campioni[k]={sq:sq[0].nome,pil:l.slice().sort((a,b)=>b.d.pun-a.d.pun)[0].d.nome}; } }
+function simulaAltre(){ for(const k of Object.keys(CAT)) if(k!==S.cat){ const c=CAT[k]; PAN.chiudi(k); const cp=PAN.classP(k)[0];
+  const sq=mondo(k).slice().sort((a,b)=>b.pun-a.pun); sq.forEach((t,i)=>t.pp=i+1); sq.forEach((t,i)=>{ for(let q=0;q<4;q++) t.auto[q]=cl(t.auto[q]+(.8+R()*.4)*3.24*c.dev*(.6+(i+1)/sq.length*.99)*(q===3?.7:1)*[.8,1,1.15][S.diff],0,97); }); S.campioni[k]={sq:sq[0].nome,pil:cp.nome}; } }
 // toglie un pilota dalla sua squadra; al suo posto entra "nuovo" oppure un debuttante
 function togli(id,nuovo){ for(const k of Object.keys(CAT)){ if(k===S.cat) S.liberi=S.liberi.filter(x=>x!==id); else S.lib[k]=S.lib[k].filter(x=>x!==id);
   for(const t of mondo(k)) for(let i=0;i<t.drv.length;i++){ const e=S.drv[t.drv[i]]; if(e.eq&&e.eq.includes(id)){ e.eq[e.eq.indexOf(id)]=nuovo||genPil(k,.4); agg(e.id); return k; } if(t.drv[i]===id){ t.drv[i]=nuovo||genPil(k,.35); return k; } } } }
