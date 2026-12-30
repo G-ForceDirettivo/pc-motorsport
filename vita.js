@@ -2,7 +2,7 @@
 
 // --- prove libere: programma e assetto li decidono gli ingegneri, il giocatore legge il loro lavoro ---
 const VOCIA=['Carico','Rigidità','Altezza'];
-function proveLibere(){ const c=circ(),f=rng({rs:S.rs^4441}),ip=staff('ip'),st=staff('st'),n=c.sprint&&!C().inv||C().nosta?1:C().inv?1:C().wec?2:3,bra=eff(ip);
+function proveLibere(){ DEB.prova(); const c=circ(),f=rng({rs:S.rs^4441}),ip=staff('ip'),st=staff('st'),n=c.sprint&&!C().inv||C().nosta?1:C().inv?1:C().wec?2:3,bra=eff(ip);
   const id=[cl(50+(c.w[0]-c.w[1])*90+gau(f)*9,12,88),cl(50+(c.w[2]-.33)*110+gau(f)*9,12,88),cl(48+(c.usura-.9)*40+gau(f)*9,12,88)];
   const as=id.map(v=>cl(v+gau(f)*(30-bra*.16),3,97)),err=()=>as.reduce((a,v,i)=>a+Math.abs(v-id[i]),0)/3; const e0=err(),se=[],E=S.eff; const pi=T0().drv.map(d=>S.drv[d]); let passoG=0,secco=0,fatti={};
   for(let k=0;k<n;k++){ const e=err(),bag=f()<c.pioggia*.55,op=[]; const add=(k2,u,chi,t,x)=>op.push({k:k2,u:u+gau(f)*.22-(fatti[k2]?.9:0),chi,t,x});

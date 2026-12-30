@@ -4,8 +4,8 @@ const REA=(()=>{
  // ---------- motori contati: sei elementi, un numero massimo a stagione per pilota ----------
  const EL={ice:['Motore termico',3],tc:['Turbo',3],ex:['Scarico',3],k:['Motore elettrico',2],es:['Batteria',2],ce:['Centralina',2]},EK=Object.keys(EL);
  function pu(d){ const P=S.pu=S.pu||{}; if(!P[d]||P[d].a!==S.anno){ const q=S.round/NR(); P[d]={a:S.anno,e:Object.fromEntries(EK.map(k=>{ const m=EL[k][1],n=Math.min(m,1+Math.floor(q*m*.98)),l=[]; for(let i=0;i<n;i++) l.push({w:Math.round(i<n-1?84+R()*10:Math.max(0,(q*m-(n-1))*90))}); return [k,l]; }))}; } return P[d].e; }
- const vivo=l=>l.filter(u=>!u.x).sort((a,b)=>a.w-b.w)[0],usati=(d,k)=>pu(d)[k].length,resta=(d,k)=>EL[k][1]-usati(d,k),usura=(d,k)=>{ const u=vivo(pu(d)[k]); return u?u.w:100; },peggio=d=>Math.max(...EK.map(k=>usura(d,k)));
- const posti=(d,k)=>{ const o=usati(d,k)-EL[k][1]; return o<0?0:o===0?10:5; };
+ const vivo=l=>l.filter(u=>!u.x).sort((a,b)=>a.w-b.w)[0],usati=(d,k)=>pu(d)[k].length,resta=(d,k)=>EL[k][1]+nor().motori-usati(d,k),usura=(d,k)=>{ const u=vivo(pu(d)[k]); return u?u.w:100; },peggio=d=>Math.max(...EK.map(k=>usura(d,k)));
+ const posti=(d,k)=>{ const o=usati(d,k)-EL[k][1]-nor().motori; return o<0?0:o===0?10:5; };
  const W=()=>S.wk||{},pen=d=>(W().pen||{})[d]||0,dalBox=d=>(W().box||{})[d]||0;
  function nuovo(d,ks,box){ const w=S.wk; w.pen=w.pen||{}; let p=0; for(const k of ks){ p+=posti(d,k); pu(d)[k].push({w:0}); } if(!box) w.pen[d]=(w.pen[d]||0)+p; return p; }
  // i motoristi usano sempre il pezzo meno consumato e montano da soli quelli ancora permessi
@@ -33,7 +33,7 @@ const REA=(()=>{
  const TAB={f2:[40,40,40,30,20,10,8,6,4,3],f3:[30,25,20,15,12,9,7,5,3,2],wec:[30,24,20,16,12,10,8,6,4,2],f4:[12,10,7,5,3,2,1]},SL=()=>S.sl||(S.sl={});
  const stimaL=(d,k)=>{ const v=S.drv[d].ritmo; return k==='f2'?Math.round(cl((v-69)*3.1,2,38)):k==='f3'?Math.round(cl((v-63)*1.7,0,24)):k==='wec'?(S.drv[d].eta>27?40:18):k==='f1'?40:0; };
  function serie(d){ if(S.teams.some(t=>flat(t).includes(d))||S.liberi.includes(d)) return S.cat; const q=sqDi(d); if(q) return q.k; for(const k of Object.keys(CAT)) if(libK(k)&&libK(k).includes(d)) return k; return S.cat==='f1'&&S.drv[d]&&!S.drv[d].f1&&!(S.inf||[]).some(q=>q.d===d)?'f2':S.cat; }
- function ptL(d){ const p=S.drv[d]; if(!p) return 0; if(p.f1) return 40; const k=serie(d); if(k==='f1'){ p.f1=1; return 40; } const l=(SL()[d]||[]).filter(x=>x.a>=S.anno-3),b=p.sl0==null?(p.sl0=[stimaL(d,k),S.anno]):p.sl0; return Math.min(99,l.reduce((a,x)=>a+x.p,0)+(b[1]>=S.anno-1?b[0]:0)); }
+ function ptL(d){ const p=S.drv[d]; if(!p) return 0; if(p.f1) return 40; const k=serie(d); if(k==='f1'){ p.f1=1; return 40; } const l=(SL()[d]||[]).filter(x=>x.a>=S.anno-3),b=p.sl0==null?(p.sl0=[stimaL(d,k),S.anno]):p.sl0; return Math.min(99,Math.min(10,p.fpt||0)+l.reduce((a,x)=>a+x.p,0)+(b[1]>=S.anno-1?b[0]:0)); }
  const licOk=d=>{ const p=S.drv[d]; return !!p&&(p.f1||serie(d)==='f1'||p.eta>=18&&ptL(d)>=40); };
  // punti di fine anno, in base alla classifica di ogni campionato
  function assegna(){ for(const k of ['f2','f3','wec']){ const l=mondo(k).flatMap(flat).filter(d=>S.drv[d]).sort((a,b)=>S.drv[b].pun-S.drv[a].pun||S.drv[b].ritmo-S.drv[a].ritmo),n=k==='wec'?3:1; l.slice(0,10*n).forEach((d,i)=>{ if(S.drv[d].sl0==null) S.drv[d].sl0=[Math.round(stimaL(d,k)*.6),S.anno]; (SL()[d]=(SL()[d]||[]).filter(x=>x.a>=S.anno-2)).push({a:S.anno,p:TAB[k][Math.floor(i/n)],k}); }); } mondo('f1').forEach(t=>flat(t).forEach(d=>{ if(S.drv[d]) S.drv[d].f1=1; })); Object.keys(SL()).forEach(d=>{ if(!S.drv[d]) delete SL()[d]; });

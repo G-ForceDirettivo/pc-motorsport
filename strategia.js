@@ -2,10 +2,10 @@
 const STR=(()=>{ const hh=s=>[...String(s)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0,KS=['S','M','H'];
  const rum=(k,m)=>((hh(k)%1000)/1000-.5)*2*m; // rumore fisso: lo stesso parere finché la situazione non cambia
  // somme già pronte: quanto costa tenere una gomma n tratti
- function tav(r,x){ const fg=1.12-x.gom*.002,us=x.dn?usuD(x):1,mk=(k,a0,n)=>{ const o=[0]; for(let a=0;a<n;a++) o.push(o[a]+GO[k].p*(57/r.L)*.9+degr(r,k,a0+a*us)*fg); return o; },N=r.L+1,t={}; KS.forEach(k=>t[k]=mk(k,0,N)); t.cur=!bagK(x.k)&&r.lap?mk(x.k,x.age,N):null; return t; }
+ function tav(r,x){ const fg=1.12-x.gom*.002,us=x.dn?usuD(x):1,mk=(k,a0,n)=>{ const o=[0]; for(let a=0;a<n;a++) o.push(o[a]+GO[k].p*(57/r.L)*.9+degr(r,k,a0+a*us)*fg); return o; },N=r.L+1,t={}; KS.forEach(k=>{ t[k]=mk(k,0,N); t[k+'u']=mk(k,TRN.off(r,k),N); }); t.cur=!bagK(x.k)&&r.lap?mk(x.k,x.age,N):null; return t; }
  const perd=(r,l)=>r.perd+(r.lap&&r.sc>1&&l<=r.lap+r.m?-r.perd*.45:0);
  // costo di un piano: gomma di partenza e soste [{l,k}]
- function costo(r,x,k0,pl,t=tav(r,x)){ let a=r.lap,c=0,cur=!!t.cur&&k0===x.k&&r.lap>0,k=k0; for(const p of [...pl,{l:r.L}]){ const n=cl(p.l-a,0,r.L); c+=(cur?t.cur:t[k])[n]; if(p.k){ c+=perd(r,p.l); k=p.k; } cur=false; a=p.l; } return c; }
+ function costo(r,x,k0,pl,t=tav(r,x)){ let a=r.lap,c=0,cur=!!t.cur&&k0===x.k&&r.lap>0,k=k0,nk={}; for(const p of [...pl,{l:r.L}]){ const n=cl(p.l-a,0,r.L); if(!cur) nk[k]=(nk[k]||0)+1; c+=(cur?t.cur:nk[k]>TRN.nu(r,x,k)?t[k+'u']:t[k])[n]; if(p.k){ c+=perd(r,p.l); k=p.k; } cur=false; a=p.l; } return c; }
  const valido=(r,x,k0,pl)=>r.sprint||r.wet||r.nos||new Set([...(r.lap?x.used:[]),k0,...pl.map(p=>p.k)].filter(k=>!bagK(k))).size>1;
  // tutte le combinazioni sensate, con il momento migliore per ognuna
  function tutte(r,x,k0){ const t=tav(r,x),m=r.m,G0=[]; for(let l=(Math.floor(r.lap/m)+1)*m;l<=r.L-m;l+=m) G0.push(l); const o=[],P=(s0,pl)=>{ const c=costo(r,x,s0,pl,t),id=s0+pl.map(p=>p.k).join(''); const v=o.find(q=>q.id===id); if(!v) o.push({id,k0:s0,pl,c}); else if(c<v.c){ v.c=c; v.pl=pl; } };
@@ -37,7 +37,7 @@ const STR=(()=>{ const hh=s=>[...String(s)].reduce((a,c)=>a*31+c.charCodeAt(0)|0
   const bagn=bagK(x.k)||r.w>.12,t=bagK(x.k)?null:tav(r,x),pl=(x.pl||[]).filter(p=>p.l>r.lap-r.m);
   if(bagn){ o.push({id:'piano',t:'piano',pl:null,n:x.k==='W'?'Resta con le gomme da bagnato estremo':x.k==='I'?'Resta con le intermedie':'Resta con le slick'}); if(puo){ for(const k of ['I','W']) if(k!==x.k&&(k==='I'||r.w>.4)) o.push({id:'ora'+k,t:'ora',k,pl:[],n:'Rientra e monta '+NG[k]}); if(bagK(x.k)&&r.w<.55) KS.forEach(k=>o.push({id:'ora'+k,t:'ora',k,pl:null,n:'Rientra e monta '+NG[k]})); } return {o,puo,bagn:1}; }
   const ok0=valido(r,x,x.k,pl); if(ok0) o.push({id:'piano',t:'piano',pl,c:costo(r,x,x.k,pl,t),n:pl.length?'Resta sul piano':'Fino in fondo con queste'});
-  if(puo){ const T=tutte(r,x,x.k),ora=KS.map(k=>T.length&&[...KS.map(b=>null)]&&migliorOra(r,x,k,lp,t)).filter(Boolean).sort((a,b)=>a.c-b.c).slice(0,2); ora.forEach(q=>o.push({id:'ora'+q.k,t:'ora',k:q.k,pl:q.pl,c:q.c,n:'Rientra e monta '+NG[q.k]}));
+  if(puo){ const T=tutte(r,x,x.k),ora=KS.map(k=>T.length&&[...KS.map(b=>null)]&&migliorOra(r,x,k,lp,t)).filter(Boolean).sort((a,b)=>a.c-b.c).slice(0,2); ora.forEach(q=>o.push({id:'ora'+q.k,t:'ora',k:q.k,pl:q.pl,c:q.c,n:'Rientra e monta '+NG[q.k]+(TRN.nu(r,x,q.k)<1?' usate':'')}));
    if(pl[0]&&pl[0].l+r.m<=r.L-r.m){ const p2=[{l:pl[0].l+r.m,k:pl[0].k},...pl.slice(1).map(p=>({...p,l:Math.min(r.L-r.m,p.l+r.m)}))].filter((p,i,a)=>!i||p.l>a[i-1].l); if(valido(r,x,x.k,p2)) o.push({id:'allu',t:'nuovo',pl:p2,c:costo(r,x,x.k,p2,t),n:'Allunga di un giro'}); }
    const al=T.find(q=>q.pl.length!==pl.length&&(!q.pl.length||q.pl[0].l>lp)); if(al) o.push({id:'alt',t:'nuovo',pl:al.pl,c:al.c,n:'Cambia piano: '+sos(al.pl.length)}); }
   const mi=Math.min(...o.map(q=>q.c)); o.forEach(q=>q.d=q.c-mi); return {o:o.filter(q=>q.d<40||q.id==='piano'),puo}; }

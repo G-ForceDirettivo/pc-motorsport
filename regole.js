@@ -17,7 +17,7 @@ const GOV=(()=>{
  function fineLavoro(p,nov){ const [a,b]=resa(p.area,p.z),g=a+R()*(b-a); T0().auto[p.area]=cl(T0().auto[p.area]+g,MN,p.area===3?90:MX); nov.push(LAV[p.z].n+' finita: ora conosciamo meglio l’auto in '.replace('finita',p.z?'finiti':'finita').replace('finiti',p.z===2?'finite':'finiti')+NOA[p.area].toLowerCase()); }
 
  // ---------- F1: ore di galleria del vento, contate dal regolamento ----------
- const ORE=80,COSTO=[12,28,48],periodo=()=>Math.min(5,Math.floor(Math.min(S.round,NR()-1)*6/NR())),cofT=p=>70+(p-1)*5,penA=()=>{ const q=G(); return q.pen&&S.stag*100+S.round<q.pen.al?q.pen.v:0; };
+ const ORE=80,COSTO=[12,28,48],periodo=()=>Math.min(5,Math.floor(Math.min(S.round,NR()-1)*6/NR())),cofT=p=>nor().vento?60+(p-1)*7:70+(p-1)*5,penA=()=>{ const q=G(); return q.pen&&S.stag*100+S.round<q.pen.al?q.pen.v:0; };
  const cof=()=>Math.round(cofT(G().pos)*(1-penA()/100)),fineP=()=>{ const p=periodo(); let r=S.round; while(r<NR()&&Math.min(5,Math.floor(r*6/NR()))===p) r++; return r; };
  function tun(){ const q=G(); if(!f1()) return q; const p=periodo(); if(q.per!==p){ if(p>=3&&!q.meta){ q.pos=posSq(0); q.meta=1; } if(p<3) q.meta=0; q.per=p; q.ore=Math.round(ORE*cof()/100); q.tot=q.ore; } return q; }
  const oreP=(a,z)=>f1()&&(a===0||a===2)?COSTO[z]:0,puoOre=(a,z)=>tun().ore>=oreP(a,z);

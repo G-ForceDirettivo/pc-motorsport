@@ -74,5 +74,5 @@ const PGI=(()=>{ const MAX=3,s=()=>S.prg||(S.prg={l:[],no:{}}),mio=id=>!!S.prg&&
  function anno(){ if(S.cat!=='f1'||!S.prg) return; for(const x of s().l.slice()){ const p=S.drv[x.id],w=p&&PAN.dove(x.id); if(!p||!w){ via(x.id); continue; } if(w.k==='f1'&&w.t&&w.t!==T0()){ const v=rz(valM(p)*.5); S.soldi=r2(S.soldi+v); via(x.id); MER.notizia(p.nome+' passa a '+w.t.nome+', che ci paga '+fmM(v)+' M€',1); } else if(w.t===T0()) via(x.id); else if(S.anno>=x.fine||p.eta>24){ via(x.id); MER.notizia(p.nome+': finito il contratto nel programma giovani',1); } } s().no={}; }
  const cambioSq=()=>{ S.prg=null; };
  return {l,mio,puo,prob,perche,firma,costo,costoU,turno,sedili,inF2,terzo,sedile,lascia,anno,cambioSq,MAX,FI,AN}; })();
-const passoV=(ti,id)=>CAS.passo(ti,id)+INJ.passo(id)+VER.passo(ti);
+const passoV=(ti,id)=>CAS.passo(ti,id)+INJ.passo(id)+VER.passo(ti)+DEB.passo(ti,id);
 if (typeof module!=='undefined') Object.assign(globalThis,{CAS,INJ,VER,PGI,passoV});
