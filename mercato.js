@@ -5,7 +5,7 @@ const MER=(()=>{ const hh=s=>[...String(s)].reduce((a,c)=>a*31+c.charCodeAt(0)|0
  const tr=()=>S.trt=S.trt||[],arr=()=>S.arr=S.arr||[],rate=()=>S.rate=S.rate||[],mov=()=>S.movS=S.movS||[],notizia=(t,mio=0)=>{ mov().unshift({t,g:S.round,a:S.anno,mio}); if(mov().length>16) mov().length=16; };
  const maxT=()=>ab('aff')>6?4:3,nome=t=>nomeP(t.w==='p'?S.drv[t.k]:t.p0||pers(t)||{nome:'Il tecnico',cogn:''});
  // piloti che portano sponsor personali: nelle categorie minori è la norma, in F1 l'eccezione
- const dote=p=>{ if(!p||p.ruolo||S.cat==='wec') return 0; const h=hh(p.id+'d')%100,q=qPil(p),lim={f3:52,f2:42,f1:14}[S.cat]; return q<(S.cat==='f1'?.34:.62)&&h<lim?rz(C().eur*(.5+(h%10)*.13)*(S.cat==='f1'?2.4:1)):0; },doti=()=>pilMiei().reduce((a,d)=>a+dote(S.drv[d]),0);
+ const dote=p=>{ if(!p||p.ruolo||S.cat==='wec') return 0; if(GOV.spec()) return GOV.quotaP(p); const h=hh(p.id+'d')%100,q=qPil(p),lim={f3:52,f2:42,f1:14}[S.cat]; return q<(S.cat==='f1'?.34:.62)&&h<lim?rz(C().eur*(.5+(h%10)*.13)*(S.cat==='f1'?2.4:1)):0; },doti=()=>pilMiei().reduce((a,d)=>a+dote(S.drv[d]),0);
  const peggio=t=>flat(t).map(d=>S.drv[d]).sort((a,b)=>a.ritmo-b.ritmo)[0],serve=(p,w)=>S.teams.slice(1).filter(t=>{ if(w==='t'){ organicoT(t); return t.staff[p.ruolo].ab<p.ab-2; } return peggio(t).ritmo<p.ritmo-.8; });
  const tetto=(t,p)=>{ const d=p.ruolo?p.ab-t.staff[p.ruolo].ab:p.ritmo-peggio(t).ritmo; return Math.min(valM(p)*(.72+cl(d,0,14)*.055),budgetT(S.cat,t)*.42); };
  // chi altro lo vuole
