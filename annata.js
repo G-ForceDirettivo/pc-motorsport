@@ -22,7 +22,7 @@ const ANN=(()=>{
  function ct(w){ const o=st(),k=w?'cw':'ct'; if(o[k]) return o[k]; const F=w?FINEW:FINE,l=w?inW():inF1(),m=o[k]={},due=l.includes('Spa')&&l.includes('Montmeló'); for(const p of l){ let f=F[p]||S.anno+2; if(p==='Zandvoort'||!w&&p==='Montmeló'&&due) f=S.anno; while(f<S.anno) f+=5; m[p]=f; } return m; }
  // la carriera nuova parte dal calendario vero del 2027: fuori Zandvoort, dentro Portimão e Istanbul, Spa e Montmeló un anno per uno
  function inizio(){ S.cal=null; const o=st(); if(S.anno===2027){ o.s={'Montmeló':'Portimão',Zandvoort:'Istanbul'}; o.nw=['Portimão','Istanbul']; o.via=['Montmeló','Zandvoort']; o.alt=2032; } }
- const q=l=>{ const o=st(); o.q=o.q||{}; return o.q[l]=o.q[l]||[0,0,0]; },PS=[.8,1,1.2,.8],voti=l=>{ const v=VAL[l]||[4,6,6,6],d=q(l); return [v[0],v[1]+d[0],v[2]+d[1],v[3]+d[2]]; },val=l=>voti(l).reduce((a,v,i)=>a+v*PS[i],0);
+ const q=l=>{ const o=st(); o.q=o.q||{}; return o.q[l]=o.q[l]||[0,0,0]; },PS=[.8,1,1.2,.8],voti=l=>{ const v=VAL[l]||[4,6,6,6],d=q(l); return [v[0],v[1]+d[0],v[2]+d[1],v[3]+d[2]]; },val=l=>{ const w=FIA.ps()||PS; return voti(l).reduce((a,v,i)=>a+v*w[i],0); };
  // ogni inverno pubblico, soldi e impianti cambiano un po'
  function muovi(){ for(const l of Object.keys(VAL)){ const d=q(l); for(let i=0;i<3;i++) d[i]=r2(cl(d[i]*.8+gau(R)*.75,-3,3)); } }
  const FORTE=['ha più storia','porta più pubblico','paga una quota più alta','ha un impianto migliore'],TIENE=['conta la storia della pista','le tribune sono sempre piene','la quota pagata è alta','l’impianto è tra i migliori'],DEB=['storia','pubblico','soldi','impianto'];
