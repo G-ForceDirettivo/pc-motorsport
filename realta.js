@@ -87,7 +87,7 @@ const REA=(()=>{
  const fermo=()=>{ const p=pro(T0()); return p.st===5||p.st===6; };
  function collabora(i){ const p=pro(T0()); if(!S.pra) return ''; S.pra=0; if(i===0){ p.aiuto=1; S.giorni=Math.max(0,S.giorni-1); S.fid=cl(S.fid+4,0,100); return 'Hai aperto i conti: il compratore ha apprezzato'; } if(i===1){ RK.forEach(k=>dInt(k,3)); return 'La squadra sa che pensi prima a loro'; } S.fid=cl(S.fid-3,0,100); return 'Hai detto la tua ai giornali. La proprietà non ha gradito'; }
  // ---------- bacheca ----------
- function archivia(){ const a=S.anno,t=T0(); (S.bac=S.bac||[]).push({a,cat:S.cat,sq:t.nome,p:S.bil?S.bil.p:posSq(0),sp:Object.fromEntries(Object.entries(S.spons).map(([k,x])=>[k,x.i])),ev:STG.evoDi(t),rg:STG.reg().att,st:S.stag-1}); S.bac=S.bac.slice(-10); }
+ function archivia(){ const a=S.anno,t=T0(); (S.bac=S.bac||[]).push({a,cat:S.cat,sq:t.nome,p:S.bil?S.bil.p:posSq(0),sp:PEZ.loghi(Object.fromEntries(Object.entries(S.spons).map(([k,x])=>[k,x.i]))),ev:STG.evoDi(t),rg:STG.reg().att,st:S.stag-1}); S.bac=S.bac.slice(-10); }
  // ---------- agganci ----------
  function fine(me,r,nov){ if(!f1()) return 0; for(const z of me){ if(z.x.mot==='guasto') rompe(z.x.d,nov); consuma(z.x.d,z.x.out); } multe(r,nov); const m=F0().mio; if(progM()){ m.q=Math.min(100,m.q+100/(3*NR())); if(m.q>=100) nov.push('Il tuo motore è pronto: puoi montarlo dalla prossima stagione'); } const V=viv0(); return -(costoF()+progM()); }
  function turno(){ rientro(); if(S.inverno||S.round>=NR()) return; squalifiche(); if(gira()){ news(T0().nome+' cambia anche il team principal','La nuova proprietà vuole una persona di sua fiducia.'); licenzia(); } }

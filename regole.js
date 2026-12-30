@@ -26,13 +26,14 @@ const GOV=(()=>{
  const doma=()=>f1()?(G().pro||0)*.013*(.6+eff(staff('dt'))/200)*(1+.05*liv('gal')):0;
 
  // ---------- WEC: auto omologata, cinque jolly in cinque anni, bilanciamento delle prestazioni ----------
- function jol(){ const q=G(); if(!q.jol||q.jol.sq!==T0().nome||S.anno>=q.jol.da+5){ const g=q.jol&&q.jol.sq===T0().nome,e=g?0:hs(T0().nome)%3; q.jol={sq:T0().nome,da:S.anno-e,u:e}; } return q.jol; }
- const jolR=()=>5-jol().u;
+ // come nel regolamento vero: cinque jolly fino al 2027, due per il 2028 e il 2029, poi cinque ogni nuovo ciclo
+ function jol(){ const q=G(),a=S.anno,c=2030+5*Math.floor((a-2030)/5),P=a<=2027?[2021,2027,5]:a<=2029?[2028,2029,2]:[c,c+4,5]; if(!q.jol||q.jol.sq!==T0().nome||q.jol.da!==P[0]){ const v=q.jol&&q.jol.sq===T0().nome?q.jol:null; q.jol={sq:T0().nome,da:P[0],al:P[1],mx:P[2],u:a<=2027?Math.min(4,v?v.u:1+hs(T0().nome)%3):0}; } return q.jol; }
+ const jolR=()=>jol().mx-jol().u;
  function bop(){ if(!we()) return; const m=S.teams.map(mediaT),av=m.reduce((a,b)=>a+b,0)/m.length; S.bop=Object.fromEntries(S.teams.map((t,i)=>[t.nome,Math.round(cl((m[i]-av)*K_AUTO*.4,-.12,.16)*1000)/1000])); }
  const bopT=t=>we()&&S.bop&&S.bop[t.nome]||0;
 
  // ---------- via libera ai progetti ----------
- function vieta(a,z){ if(spec()) return a===1?'In '+C().b+' il motore è sigillato e uguale per tutti':''; if(f1()&&!puoOre(a,z)) return 'Servono '+oreP(a,z)+' ore di galleria, ne hai '+Math.floor(tun().ore)+' fino alla gara '+fineP(); if(we()&&a!==3&&jolR()<1) return 'Hai già usato i cinque jolly di questa omologazione'; return ''; }
+ function vieta(a,z){ if(spec()) return a===1?'In '+C().b+' il motore è sigillato e uguale per tutti':''; if(f1()&&!puoOre(a,z)) return 'Servono '+oreP(a,z)+' ore di galleria, ne hai '+Math.floor(tun().ore)+' fino alla gara '+fineP(); if(we()&&a!==3&&jolR()<1) return 'Hai già usato tutti i jolly fino al '+jol().al; return ''; }
  function paga(a,z){ if(f1()) tun().ore-=oreP(a,z); if(we()&&a!==3) jol().u++; }
  const sfora=z=>f1()&&capLibero()<prog(z).c;
 
