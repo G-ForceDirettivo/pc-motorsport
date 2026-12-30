@@ -97,7 +97,7 @@ function nuovoTurno(){
   let e=S.stag===1&&S.round===0?EPIS[0]:pick(av);
   // se due tecnici non si sopportano, è più facile che litighino
   if(S.round>0&&staff('st').int<45&&staff('ip').int<50&&R()<.4) e=EPIS[0];
-  if(S.round>0&&R()<.5){ S.epis=null; return; } S.vistiEp.push(e.id); S.epis=e.id;
+  if(RIT.quieta()||S.round>0&&R()<.4){ S.epis=null; return; } S.vistiEp.push(e.id); S.epis=e.id;
 }
 const epi=()=>EPIS.find(e=>e.id===S.epis);
 const scalaE=v=>Math.sign(v)*rs(Math.abs(v)*C().eur);
@@ -396,7 +396,7 @@ function finisciGara(r){ // punti, soldi, pagelle, cantieri: tutto quello che ca
 // dopo una botta forte i pezzi nuovi possono mancare: alla gara dopo quella macchina corre con una versione vecchia
 function ricambi(r,me,nov){ S.ric=null; if(r.wec||S.round+1>=NR()) return; for(const z of me){ const d=z.x.dst||{},g=z.x.out&&z.x.mot==='incidente'?.38:Math.max(d.fon||0,d.pos||0)>.6?.3:0; if(g&&r.f()<g-liv('off')*.04&&!S.ric){ S.ric={d:z.x.d,g:S.round+1,v:.09}; nov.push('Ricambi finiti: alla prossima gara '+z.x.sig+' corre con il fondo vecchio, circa un decimo al giro in meno'); } } }
 function avanti(){ // chiude il weekend e passa alla gara dopo
-  GOV.chiudiB(); GOV.usaOre(); STG.turno();  const lic=S.wk.licenziato,ri=S.wk.ris; MER.riponi(); S.riv=(S.riv||[]); S.round++; if(!lic) MER.turno(); REA.rientro(); ACC.turno(ri); if(!lic) vivTurno(); if(S.round<NR()) PAN.avanza(); if(S.round%Math.max(2,Math.round(NR()/6))===0) mkMercato(); if(S.round>=NR()){ S.inverno=true; fineAnno(lic); } else { nuovoTurno(); if(lic) licenzia(); else { cercaOfferte(); pensaTutti(); mercatoVivo(); stampa(ri); rivaliMuovono(); notizia(); passoArco(); STG.dopoTurno(); REA.turno(); GOV.turno(ri); GEN.turno(ri); } } }
+  GOV.chiudiB(); GOV.usaOre(); STG.turno();  const lic=S.wk.licenziato,ri=S.wk.ris; MER.riponi(); S.riv=(S.riv||[]); S.round++; RIT.pre(ri); if(!lic) MER.turno(); REA.rientro(); ACC.turno(ri); if(!lic) vivTurno(); if(S.round<NR()) PAN.avanza(); if(S.round%Math.max(2,Math.round(NR()/6))===0) mkMercato(); if(S.round>=NR()){ S.inverno=true; fineAnno(lic); } else { nuovoTurno(); if(lic) licenzia(); else { cercaOfferte(); pensaTutti(); mercatoVivo(); stampa(ri); rivaliMuovono(); notizia(); passoArco(); STG.dopoTurno(); REA.turno(); GOV.turno(ri); GEN.turno(ri); RIT.turno(ri); } } }
 function fineAnno(lic){ const p=posSq(0),op=ordPil(),cam=op[0]; const premio=r1((NT()+1-p)/NT()*17.6*C().eur); simulaAltre(); S.soldi+=premio; const tiene=budgetT(S.cat,T0())*1.3; const div=S.soldi>tiene?r1((S.soldi-tiene)*.65):0; S.soldi=r1(S.soldi-div); const ok=p<=S.obb; if(GOV.spec()) T0().st=cl((T0().st||72)+(atteso(0)-p)*.5+(p===1?1:0),52,92); S.fid=cl(S.fid+(ok?14:-22),0,100);
   S.campioni[S.cat]={sq:S.teams[ordSq()[0]].nome,pil:cam.d.nome}; S.albo.push({anno:S.anno,cat:S.cat,mia:T0().nome,p,pun:T0().pun,vitt:T0().vitt,sq:S.teams[ordSq()[0]].nome,pil:cam.d.nome}); S.prevPos=p; ordSq().forEach((i,k)=>S.teams[i].pp=k+1);
   const io=S.io,cr=io.car[io.car.length-1]; if(cr) Object.assign(cr,{a:S.anno,p,pt:T0().pun,vt:T0().vitt}); io.rep=cl(io.rep+cresce(cl((S.obb-p)*2.6,-9,11)+(p===1?9:0)+(T0().drv.includes(cam.d.id)?5:0)),2,100);
@@ -417,7 +417,7 @@ function nuovoAnno(){
   mondo('wec').forEach(t=>t.drv.forEach(agg)); pulisci();
   const sc=scadSponsor();
   RK.forEach(k=>{ staff(k).sta=10; staff(k).eta++; });
-  S.anno++; imposta(); S.stag++; S.round=0; S.cap=0; S.pre=[]; S.persi={}; S.vend={}; RK.forEach(k=>staff(k).chR=0); pilMiei().forEach(d=>S.drv[d].chR=0); S.scad=[]; S.bil=null; S.inverno=false; S.storia=[]; S.off=[]; if(S.futuro){ const o=S.futuro; S.futuro=null; passa(o); } else { S.io.car.push({anno:S.anno,cat:S.cat,sq:T0().nome,da:0}); S.obb=cl(obbPer(atteso(0))+(S.io.contr.soft||0),1,NT()-1); S.fid=Math.max(S.fid,40); mkMercato(); } S.lic=0; STG.cambioRegole(); REA.annoF(); REA.annoP(); GOV.dopoAnno(); GEN.nuovoAnno(); nuovoTurno(); pensaTutti(); vivAnno(); STG.chiedono();
+  S.anno++; imposta(); S.stag++; S.round=0; S.cap=0; S.pre=[]; S.persi={}; S.vend={}; RK.forEach(k=>staff(k).chR=0); pilMiei().forEach(d=>S.drv[d].chR=0); S.scad=[]; S.bil=null; S.inverno=false; S.storia=[]; S.off=[]; if(S.futuro){ const o=S.futuro; S.futuro=null; passa(o); } else { S.io.car.push({anno:S.anno,cat:S.cat,sq:T0().nome,da:0}); S.obb=cl(obbPer(atteso(0))+(S.io.contr.soft||0),1,NT()-1); S.fid=Math.max(S.fid,40); mkMercato(); } S.lic=0; STG.cambioRegole(); REA.annoF(); REA.annoP(); GOV.dopoAnno(); GEN.nuovoAnno(); RIT.anno(); nuovoTurno(); pensaTutti(); vivAnno(); STG.chiedono();
 }
 function aggiorna(s){ const v=S; S=s; GOV.adatta(); imposta(); if(s.round&&s.io) PAN.avanza(1); S=v; return s; }
 if (typeof module!=='undefined') Object.assign(globalThis,{getS:()=>S,getCAL:()=>CAL,mondo,serveT,simpT,sqO,pilMiei,NR,circ,r1,r2,rs,R,cl,gau,mkStaff,RK,liv,staff,imposta,mediaT,quota,C,T0,S_:0,prog,nuova,qualifica,aggiorna,tratta,firma,atteso,simpatia,disponibile,nuovaGara,giro,posizioni,gv,giriGara,classGara,finisciGara,finisciSprint,avanti,avvia,monta,costruisci,attivita,posSq,capLibero,mediaAuto,slotProg,nuovoAnno,eff,intesaMedia,applica,epi,fxTesto});
