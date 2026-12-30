@@ -79,7 +79,7 @@ function organico(i){ const t=S.teams[i],p=atteso(i); if(!t.staff){ t.staff={}; 
   if(!t.sede){ t.sede={}; SEDE.forEach((e,j)=>t.sede[e.k]={l:cl(Math.round((NT()-p)*(C().eur<.5?.16:.3)+R()*.9-.3+(j<4?.7:-.3)),j<4?1:0,5)}); } }
 function passa(o){ 
   if(S.io.contr){ const t=T0(); t.st=Math.round(eff(staff('st'))+liv('str')*2.5); t.box=Math.round(eff(staff('mec'))+liv('off')*2); t.ip=Math.round(eff(staff('ip'))+liv('sim')*2); if(S.cantiere) S.sede[S.cantiere.k].l++; t.staff=S.staff; t.sede=S.sede; t.spons=S.spons; }
-  if(S.io.contr) RIS.cambioSq(); ACC.rimetti(); S.acc=[]; if(o.cat!==S.cat) cambiaSerie(o.cat); const i=idx(o.sq);
+  if(S.io.contr) RIS.cambioSq(); PGI.cambioSq(); ACC.rimetti(); S.acc=[]; if(o.cat!==S.cat) cambiaSerie(o.cat); const i=idx(o.sq);
   organico(i); [S.teams[0],S.teams[i]]=[S.teams[i],S.teams[0]]; const t=T0(); S.staff=t.staff; S.sede=t.sede; RK.forEach(k=>{ const p=staff(k); p.int=Math.max(p.int,45); p.sta=Math.min(p.sta,30); });
   S.soldi=r1(budget(0)*(1-S.round/NR()*.55)+o.extra); S.prog=[]; S.pezzi=[]; S.cantiere=null; S.pre=[]; S.persi={}; S.offP=[]; S.vend={}; MER.azzera(); GEN.cambioSq(); SAT.cambioSq(); S.spo=null; S.prop=[]; S.diario=[]; S.ult=null; S.eff=eff0(); S.box=S.sim=0; S.fid=60; S.dir=null; S.prevPos=t.pp||atteso(0); S.obb=cl(obbPer(atteso(0))+o.soft,1,NT()-1); S.cap=S.round*(GEST+salTec()/NR()+2*FE); S.tr=null; sponsorSq(t); S.spons=t.spons; tifoSq(t); negozio0(); RK.forEach(k=>psi(staff(k)));
   S.io.contr={sal:o.sal,anni:o.anni,clau:o.clau,soft:o.soft}; S.io.disp=0; S.io.car.push({anno:S.anno,cat:S.cat,sq:t.nome,da:S.round}); mkMercato(); }
@@ -174,7 +174,7 @@ const ordPil=()=>S.teams.flatMap((t,i)=>t.drv.map(d=>({d:S.drv[d],t:i}))).concat
 const K_AUTO=.03,K_PIL=.024;
 function passo(ti,did,c){ const t=S.teams[ti],d=S.drv[did],w=c.w,p=t.auto[0]*w[0]+t.auto[1]*w[1]+t.auto[2]*w[2];
   let set=ti?t.ip:Math.min(97,eff(staff('ip'))*.96+S.sim*.45+liv('sim')*1.5); let mor=ti?0:(d.mor-60)*.003;
-  return GOV.bopT(t)+(!ti&&S.ric&&S.ric.g===S.round&&S.ric.d===did?S.ric.v:0)+(95-p)*K_AUTO+(95-d.ritmo)*K_PIL*C().kp+(80-set)*.006-mor-(!ti&&S.wk&&S.wk.pl?S.wk.pl.g:0); }
+  return GOV.bopT(t)+(!ti&&S.ric&&S.ric.g===S.round&&S.ric.d===did?S.ric.v:0)+(95-p)*K_AUTO+(95-d.ritmo)*K_PIL*C().kp+(80-set)*.006-mor-(!ti&&S.wk&&S.wk.pl?S.wk.pl.g:0)+passoV(ti,did); }
 function qualifica(sprint){ if(GOV.spec()) GOV.pari(S.cat); const c=circ(),una=S.cat!=='f1'; if(C().wec) S.teams.forEach(t=>t.drv.forEach(agg)); const bag=!sprint&&R()<c.pioggia*.6; let v=[];
   S.teams.forEach((t,ti)=>t.drv.forEach(d=>v.push({d,t:ti,b:passo(ti,d,c)*.92+(ti?0:REA.aQ()-GOV.giroSecco())+(bag?(90-S.drv[d].bagn)*.03:0),tempi:[]})));
   const giro=x=>c.base+(c.extra||0)+(bag?9:0)-1.1+x.b+Math.abs(gau(R))*.16+(R()<.04?.7+R():0);
@@ -368,7 +368,7 @@ function finisciGara(r){ // punti, soldi, pagelle, cantieri: tutto quello che ca
   const spo=sponsorGara(me,pt,r.nov=[]),mer=vendi(me,pt),obS=STG.fineGara(me,r,o,r.nov),puC=REA.fine(me,r,r.nov);
   // soldi
   const inc=[[GOV.spec()?'Contributi e premi':'Diritti TV e premi',r2((3.2+(1-(S.prevPos-1)/(NT()-1))*4.2)*FE-(GOV.spec()?(S.cat==='f3'?10:11.5)/NR():0))],['Sponsor sulla vettura',spo.fissi],['Bonus sponsor',spo.bonus],['Richieste degli sponsor',obS],['Merchandising',mer],['Partner minori',r2((.25+eff(staff('com'))*.012+S.fid*.003)*FE)],['Bonus risultati',r2(pt*.11*FE/(c.pm||1))],['Museo e visitatori',r2(liv('vis')*.35*FE)]];
-  const sp=[['Gestione',-GEST],['Stipendi tecnici',-r2(salTec()/NR())],['Stipendi piloti',-r2(pilMiei().reduce((a,d)=>a+S.drv[d].sal,0)/NR())],['Manutenzione sede',-manut()]]; if(costoViv()) sp.push(['Vivaio',-costoViv()]); if(RIS.costo()) sp.push(['Terzo pilota',-r2(RIS.costo()/NR())]); SAT.s().p.forEach(x=>(x.v<0?sp:inc).push([x.r==='madre'?'Satellite '+x.sq:'Accordo con '+x.sq,x.v])); if(REA.costoF()) sp.push(['Fornitura motori',-REA.costoF()]); if(REA.progM()) sp.push(['Programma motore',-REA.progM()]);
+  const sp=[['Gestione',-GEST],['Stipendi tecnici',-r2(salTec()/NR())],['Stipendi piloti',-r2(pilMiei().reduce((a,d)=>a+S.drv[d].sal,0)/NR())],['Manutenzione sede',-manut()]]; if(costoViv()) sp.push(['Vivaio',-costoViv()]); if(RIS.costo()) sp.push(['Terzo pilota',-r2(RIS.costo()/NR())]); if(PGI.costo()) sp.push(['Programma giovani',-r2(PGI.costo()/NR())]); SAT.s().p.forEach(x=>(x.v<0?sp:inc).push([x.r==='madre'?'Satellite '+x.sq:'Accordo con '+x.sq,x.v])); if(REA.costoF()) sp.push(['Fornitura motori',-REA.costoF()]); if(REA.progM()) sp.push(['Programma motore',-REA.progM()]);
   { const cd=me.reduce((a,z)=>a+(z.x.cd||0),0); if(cd>.02){ sp.push(['Riparazione dei danni',-r2(cd*FE*dif().dan)]); S.cap+=r2(cd*FE*dif().dan); } }
   const pr=pt>0?[...RK.map(staff),...pilMiei().map(d=>S.drv[d])].filter(p=>p.bon).reduce((q,p)=>q+p.sal,0)/NR()*.3:0; if(pr) sp.push(['Premi sui risultati',-r2(pr)]);
   { const l=pilMiei().map(d=>S.drv[d]),pg=l.filter(d=>d.st==='prima'); l.forEach(d=>{ if(d.st==='seconda') d.mor=cl(d.mor-.6,0,100); if(d.st==='prima'&&pg.length>(C().wec?2:1)) d.mor=cl(d.mor-1.5,0,100); }); }
@@ -388,7 +388,7 @@ function finisciGara(r){ // punti, soldi, pagelle, cantieri: tutto quello che ca
   const mxA=Math.max(...S.teams.map(mediaT)),ins=t=>quota(S.cat,t)>.55?1.25+cl((mxA-mediaT(t))/1.7,0,3.8):1;
   S.teams.forEach((t,i)=>{ if(GOV.spec()) return i?GOV.cresciSpec(t):0; const kI=i?ins(t)*(quota(S.cat,t)>.5?1+(S.dom||0)*DOM[3]:1)*(S.cat==='wec'?.62:1):1; if(i) for(let a=0;a<4;a++) t.auto[a]=cl(t.auto[a]+kI*R()*.27*C().dev*24/NR()*(.6+posSq(i)/NT()*.99)*(a===3?.7:1)*[.8,1,1.15][S.diff],0,97); });
   S.wk.ris={o:o.map(x=>({d:x.d,t:x.t,out:x.out,mot:x.mot,g:x.g,gap:x.gap,n:x.soste.length,so:x.soste.map(s=>s.k).join('')})),gt:r.wec?classGara(r,1).map(x=>({n:S.gt[-1-x.t].nome,c:S.gt[-1-x.t].col,out:x.out})):null,me:me.map(z=>({d:z.x.d,p:z.p,g:z.x.g,out:z.x.out?gv(r,z.x.out):0,mot:z.x.mot,sor:z.x.sor||0,n:z.x.soste.length,dst:z.x.dst||null,cd:r2((z.x.cd||0)*FE*dif().dan)})),pt,v,conti,fid:Math.round(S.fid-pf),nov};
-  S.wk.ris.via=r.parE||[]; GEN.gara(); GEN.dopoGara(r);  GOV.raccogli(r,me,o); PAN.mie(r,o); DUE.gara(r,o); S.ulO=o.filter(x=>!x.gt).map(x=>S.teams[x.t]?S.teams[x.t].nome:''); memoria(r,me,pt); S.wk.ris.dec=bilancioDec(r); STG.dopoGara(r,o);
+  S.wk.ris.via=r.parE||[]; GEN.gara(); GEN.dopoGara(r);  GOV.raccogli(r,me,o); PAN.mie(r,o); DUE.gara(r,o); S.ulO=o.filter(x=>!x.gt).map(x=>S.teams[x.t]?S.teams[x.t].nome:''); memoria(r,me,pt); S.wk.ris.dec=bilancioDec(r); STG.dopoGara(r,o); CAS.gara(me,nov); VER.dopo(r,o);
   { const q=o.map((x,i)=>({x,p:i+1})).filter(z=>!z.x.out).sort((a,b)=>(b.x.g-b.p)-(a.x.g-a.p))[0]; if(q&&q.x.g-q.p>3&&(!S.rim||S.rim.a!==S.anno||q.x.g-q.p>S.rim.g-S.rim.p)) S.rim={a:S.anno,d:q.x.d,g:q.x.g,p:q.p,c:c.luogo}; }
   S.storia.push({gp:c.gp,p:me.map(z=>z.x.out?0:z.p),pt});
   ricambi(r,me,nov); S.wk.st='dopo'; if(S.fid<=0){ if(S.diff===0&&S.stag===1) S.fid=8; else S.wk.licenziato=true; }
@@ -396,7 +396,7 @@ function finisciGara(r){ // punti, soldi, pagelle, cantieri: tutto quello che ca
 // dopo una botta forte i pezzi nuovi possono mancare: alla gara dopo quella macchina corre con una versione vecchia
 function ricambi(r,me,nov){ S.ric=null; if(r.wec||S.round+1>=NR()) return; for(const z of me){ const d=z.x.dst||{},g=z.x.out&&z.x.mot==='incidente'?.38:Math.max(d.fon||0,d.pos||0)>.6?.3:0; if(g&&r.f()<g-liv('off')*.04&&!S.ric){ S.ric={d:z.x.d,g:S.round+1,v:.09}; nov.push('Ricambi finiti: alla prossima gara '+z.x.sig+' corre con il fondo vecchio, circa un decimo al giro in meno'); } } }
 function avanti(){ // chiude il weekend e passa alla gara dopo
-  GOV.chiudiB(); GOV.usaOre(); STG.turno();  const lic=S.wk.licenziato,ri=S.wk.ris; MER.riponi(); S.riv=(S.riv||[]); S.round++; RIT.pre(ri); if(!lic) MER.turno(); if(!lic){ OBI.gara(ri); RIS.turno(); SAT.turno(); DUE.turno(); CDA.turno(); ANN.dopo(); } REA.rientro(); ACC.turno(ri); if(!lic) vivTurno(); if(S.round<NR()) PAN.avanza(); if(S.round%Math.max(2,Math.round(NR()/6))===0) mkMercato(); if(S.round>=NR()){ S.inverno=true; fineAnno(lic); } else { nuovoTurno(); if(lic) licenzia(); else { cercaOfferte(); pensaTutti(); mercatoVivo(); stampa(ri); rivaliMuovono(); notizia(); passoArco(); STG.dopoTurno(); REA.turno(); GOV.turno(ri); GEN.turno(ri); RIT.turno(ri); } } }
+  GOV.chiudiB(); GOV.usaOre(); STG.turno();  const lic=S.wk.licenziato,ri=S.wk.ris; MER.riponi(); S.riv=(S.riv||[]); S.round++; VER.turno(lic); RIT.pre(ri); if(!lic) MER.turno(); if(!lic){ OBI.gara(ri); RIS.turno(); PGI.turno(); SAT.turno(); DUE.turno(); CDA.turno(); ANN.dopo(); } REA.rientro(); ACC.turno(ri); if(!lic) vivTurno(); if(S.round<NR()) PAN.avanza(); if(S.round%Math.max(2,Math.round(NR()/6))===0) mkMercato(); if(S.round>=NR()){ S.inverno=true; fineAnno(lic); } else { nuovoTurno(); if(lic) licenzia(); else { cercaOfferte(); pensaTutti(); mercatoVivo(); stampa(ri); rivaliMuovono(); notizia(); passoArco(); STG.dopoTurno(); REA.turno(); GOV.turno(ri); GEN.turno(ri); RIT.turno(ri); } } }
 function fineAnno(lic){ const p=posSq(0),op=ordPil(),cam=op[0]; const premio=r1((NT()+1-p)/NT()*17.6*C().eur); simulaAltre(); S.soldi+=premio; const tiene=budgetT(S.cat,T0())*1.3; const div=S.soldi>tiene?r1((S.soldi-tiene)*.65):0; S.soldi=r1(S.soldi-div); const ok=p<=S.obb; if(GOV.spec()) T0().st=cl((T0().st||72)+(atteso(0)-p)*.5+(p===1?1:0),52,92); S.fid=cl(S.fid+(ok?14:-22),0,100);
   S.campioni[S.cat]={sq:S.teams[ordSq()[0]].nome,pil:cam.d.nome}; S.albo.push({anno:S.anno,cat:S.cat,mia:T0().nome,p,pun:T0().pun,vitt:T0().vitt,sq:S.teams[ordSq()[0]].nome,pil:cam.d.nome}); S.prevPos=p; ordSq().forEach((i,k)=>S.teams[i].pp=k+1);
   const io=S.io,cr=io.car[io.car.length-1]; if(cr) Object.assign(cr,{a:S.anno,p,pt:T0().pun,vt:T0().vitt}); io.rep=cl(io.rep+cresce(cl((S.obb-p)*2.6,-9,11)+(p===1?9:0)+(T0().drv.includes(cam.d.id)?5:0)),2,100);
@@ -407,8 +407,8 @@ function fineAnno(lic){ const p=posSq(0),op=ordPil(),cam=op[0]; const premio=r1(
   if(S.futuro){ S.off=[]; io.scad=0; } else { const mv=serveT(S.cat,T0()); S.off=genOfferte(io.scad?4:3,false,[T0().nome],Object.keys(CAT)).filter(o=>io.scad||simpT(o.cat,sqO(o))>=-2&&serveT(o.cat,sqO(o))>mv+1); if(io.scad&&!lic&&S.fid>=30){ const o=offerta(S.cat,T0(),false); o.sal=rs(Math.max(o.sal,io.contr.sal*(ok?1.15:.95))); S.off.unshift(conClau(o)); } } }
 const DOM=[1.6,1.35,2.6,.3];
 function nuovoAnno(){
-  GEN.fineAnno(); RIS.anno(); GOV.primaAnno(); REA.assegna(); REA.archivia(); S.rit0=ritiriFine(); chiudiContratti(); MER.anno(); ACC.anno();
-  promozioni(); mercatoRivali(); GOV.ricambio();
+  GEN.fineAnno(); RIS.anno(); INJ.anno(); GOV.primaAnno(); REA.assegna(); REA.archivia(); S.rit0=ritiriFine(); chiudiContratti(); MER.anno(); ACC.anno();
+  promozioni(); PGI.anno(); mercatoRivali(); GOV.ricambio();
   // chi domina diventa il bersaglio: i rivali investono, copiano e si rinforzano
   { const p=S.bil?S.bil.p:9; S.dom=cl((S.dom||0)+(p===1?[.6,1,1.15][S.diff]:p===2?.3:p>4?-1:-.4),0,5); }
   const e=eff(staff('dt'));

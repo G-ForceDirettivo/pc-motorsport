@@ -27,7 +27,7 @@ function togli(id,nuovo){ for(const k of Object.keys(CAT)){ if(k===S.cat) S.libe
   for(const t of mondo(k)) for(let i=0;i<t.drv.length;i++){ const e=S.drv[t.drv[i]]; if(e.eq&&e.eq.includes(id)){ e.eq[e.eq.indexOf(id)]=nuovo||genPil(k,.4); agg(e.id); return k; } if(t.drv[i]===id){ t.drv[i]=nuovo||genPil(k,.35); return k; } } } }
 const libK=k=>k===S.cat?S.liberi:S.lib[k];
 function promozioni(){ const mia=new Set([...pilMiei(),...(S.ris?[S.ris.id]:[])]),sal=[];
-  const su=(da,a,n)=>{ const c=mondo(da).flatMap(t=>flat(t)).filter(d=>!mia.has(d)&&(a!=='f1'||REA.licOk(d))).sort((p,q)=>S.drv[q].pun-S.drv[p].pun||S.drv[q].ritmo-S.drv[p].ritmo).slice(0,5); let fatti=0;
+  const su=(da,a,n)=>{ const c=mondo(da).flatMap(t=>flat(t)).filter(d=>!mia.has(d)&&(a!=='f1'||REA.licOk(d)&&!PGI.mio(d))).sort((p,q)=>S.drv[q].pun-S.drv[p].pun||S.drv[q].ritmo-S.drv[p].ritmo).slice(0,5); let fatti=0;
     for(const id of c){ if(fatti>=n) break; const d=S.drv[id],deb=mondo(a).filter(t=>t!==T0()).flatMap(t=>t.drv.map(x=>({t,x,v:S.drv[x].ritmo+(a==='f1'&&S.drv[x].eta<23?4:0)-Math.max(0,S.drv[x].eta-32)*1.6}))).sort((p,q)=>p.v-q.v)[0]; if(!deb||d.ritmo+(d.pot-d.ritmo)*.45<deb.v-1) continue;
       togli(id); deb.t.drv[deb.t.drv.indexOf(deb.x)]=id; d.con=2; d.sal=rs(CAT[a].sal*(a==='f1'?1.2:1)); const v=S.drv[deb.x]; if(a==='f1'&&v.eta>29) libK('wec').push(deb.x); else if(v.eta<CAT[a].eta[1]+1) libK(a).push(deb.x); fatti++; sal.push(d.nome+(d.ex?', cresciuto con te,':'')+' sale in '+CAT[a].b); } };
   pilMiei().forEach(d=>S.drv[d].ex=1); su('f2','f1',2); su('f3','f2',3);

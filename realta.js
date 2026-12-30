@@ -32,7 +32,7 @@ const REA=(()=>{
  // ---------- superlicenza ----------
  const TAB={f2:[40,40,40,30,20,10,8,6,4,3],f3:[30,25,20,15,12,9,7,5,3,2],wec:[30,24,20,16,12,10,8,6,4,2],f4:[12,10,7,5,3,2,1]},SL=()=>S.sl||(S.sl={});
  const stimaL=(d,k)=>{ const v=S.drv[d].ritmo; return k==='f2'?Math.round(cl((v-69)*3.1,2,38)):k==='f3'?Math.round(cl((v-63)*1.7,0,24)):k==='wec'?(S.drv[d].eta>27?40:18):k==='f1'?40:0; };
- function serie(d){ if(S.teams.some(t=>flat(t).includes(d))||S.liberi.includes(d)) return S.cat; const q=sqDi(d); if(q) return q.k; for(const k of Object.keys(CAT)) if(libK(k)&&libK(k).includes(d)) return k; return S.cat; }
+ function serie(d){ if(S.teams.some(t=>flat(t).includes(d))||S.liberi.includes(d)) return S.cat; const q=sqDi(d); if(q) return q.k; for(const k of Object.keys(CAT)) if(libK(k)&&libK(k).includes(d)) return k; return S.cat==='f1'&&S.drv[d]&&!S.drv[d].f1&&!(S.inf||[]).some(q=>q.d===d)?'f2':S.cat; }
  function ptL(d){ const p=S.drv[d]; if(!p) return 0; if(p.f1) return 40; const k=serie(d); if(k==='f1'){ p.f1=1; return 40; } const l=(SL()[d]||[]).filter(x=>x.a>=S.anno-3),b=p.sl0==null?(p.sl0=[stimaL(d,k),S.anno]):p.sl0; return Math.min(99,l.reduce((a,x)=>a+x.p,0)+(b[1]>=S.anno-1?b[0]:0)); }
  const licOk=d=>{ const p=S.drv[d]; return !!p&&(p.f1||serie(d)==='f1'||p.eta>=18&&ptL(d)>=40); };
  // punti di fine anno, in base alla classifica di ogni campionato

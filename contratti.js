@@ -50,7 +50,7 @@ function tifoSq(t){ if(!t.tif) t.tif=Math.round(TIFB[S.cat]*(.35+quota(S.cat,t)*
 function tifosi(p){ const mx=TIFB[S.cat]*3; if(p>0) p*=cl(1-S.tif/mx,0,1); S.tif=Math.max(5,Math.round(S.tif*(1+p/100)*10)/10); T0().tif=S.tif; }
 const convT=()=>.95*FE*1000/(58*TIFB[S.cat]);
 const hype=()=>{ const u=S.ult,b=u&&u.me.filter(z=>!z.out).map(z=>z.p); return .85+(b&&b.length?cl((S.obb*1.5+1-Math.min(...b))*.035,-.2,.4):0)+S.io.rep*.001; };
-const domanda=k=>S.tif*convT()*NEG[k].q*PRZ[S.shop[k].pr][2]*hype()*(k==='mag'?.75+Math.max(...pilMiei().map(d=>valQ(S.drv[d])))*.6:1);
+const domanda=k=>S.tif*convT()*NEG[k].q*PRZ[S.shop[k].pr][2]*hype()*CAS.folla()*(k==='mag'?.75+Math.max(...pilMiei().map(d=>valQ(S.drv[d])))*.6:1);
 function negozio0(){ S.shop={}; for(const k in NEG){ S.shop[k]={s:0,pr:1,v:0}; S.shop[k].s=r2(domanda(k)*1.1); } }
 const costoM=(k,n)=>r2(n*NEG[k].c/1000*(1-(ab('aff')-4)*.015));
 const lotto=k=>Math.max(.01,r2(domanda(k)*2));
