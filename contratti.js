@@ -2,9 +2,16 @@
 // w: 't' tecnico, 'p' pilota. k: ruolo del tecnico o id del pilota.
 const fas=()=>C().pil, qPil=d=>cl((d.ritmo-fas()[0])/(fas()[1]-fas()[0]),0,1.15), qTec=p=>cl((p.ab-50)/42,0,1.1);
 const valQ=p=>p.ruolo?qTec(p):qPil(p);
-const salM=p=>p.ruolo?rz((.3+Math.pow(Math.max(0,p.ab-50)/40,2)*4*(p.ruolo==='dt'?1.4:1))*C().eur):rz(S.cat==='f1'?.5+Math.pow(qPil(p),3)*42:C().sal*(.7+Math.pow(qPil(p),2)*(S.cat==='wec'?9:4)));
-const eta=p=>p.ruolo?1:p.eta<24?1.45:p.eta>33?.55:1;
-const valM=p=>rz((p.ruolo?salM(p)*1.6:(.35+Math.pow(qPil(p),2.2)*(S.cat==='f1'?30:9))*C().eur*eta(p))*(.55+.25*Math.max(1,p.con)));
+const salM=p=>p.ruolo?rz((.3+Math.pow(Math.max(0,p.ab-50)/40,2)*4*(p.ruolo==='dt'?1.4:1))*C().eur):salPil(p);
+// stipendio: conta la categoria in cui correrà, il salto che fa per arrivarci e come sta andando
+const DEBU={f1:{f2:6,f3:12,wec:3},f2:{f3:5},wec:{f2:3,f3:8}},SALK={f1:[.45,42,3],wec:[.2,3,2],f2:[.03,.32,2.4],f3:[.015,.07,2.4]};
+const PARTE={f1:{f2:.2,f3:.1,wec:.4},f2:{f3:.02},wec:{f2:.1,f3:.04}}; // da dove parte chi arriva da una serie minore
+function salPil(p){ const k=serieP(p),q=cl((p.ritmo-(DEBU[S.cat]&&DEBU[S.cat][k]||0)-fas()[0])/(fas()[1]-fas()[0]),0,1.15),[a0,b,e]=SALK[S.cat],a=PARTE[S.cat]&&PARTE[S.cat][k]||a0,v=(a+Math.pow(q,e)*b)*(1+resaP(p.id)*.3); return rz(k!==S.cat&&LIVK[k]<LIVK[S.cat]?Math.min(v,{f1:2.2,wec:.7,f2:.12,f3:1}[S.cat]*(1+Math.max(0,resaP(p.id))*.6)):v); }
+// indennizzo: vale la categoria in cui corre adesso, non quella di chi lo vuole
+const VALK={f3:[.02,.42],f2:[.08,2],f1:[.6,34],wec:[.12,3]};
+function valPil(p){ const k=serieP(p),c=CAT[k].pil,q=cl((p.ritmo-c[0])/(c[1]-c[0]),0,1.15),[a,b]=VALK[k],f=resaP(p.id),t=p.eta<24&&p.pot?cl((p.pot-p.ritmo)/18,0,1)*cl(.55+f,0,1.4):0; return (a+Math.pow(q,2.2)*b)*cl(1+f*.5,.5,1.5)*(1+t*(k==='f1'?.5:1.1))*eta(p); }
+const eta=p=>p.ruolo?1:p.eta<24?1.2:p.eta>33?.55:1;
+const valM=p=>rz((p.ruolo?salM(p)*(S.cat==='f3'?.7:S.cat==='f2'?.9:1.6):valPil(p))*(.55+.25*Math.max(1,p.con)));
 const slotDi=id=>pilMiei().indexOf(id);
 // quello che si vede di chi non lavora per te dipende dal tuo occhio per il talento
 const vista=(p,v)=>{ const w=Math.max(0,9-ab('tal')); if(!w) return ''+Math.round(v); const h=[...String(p.id)+p.eta].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7),o=((h>>>3)%100/100-.5)*w*.9; return Math.round(cl(v+o-w/2,40,99))+'-'+Math.round(cl(v+o+w/2,41,99)); };
@@ -31,7 +38,7 @@ function chiudiContratti(){ const via=[]; const ent=S.pre.slice();
   for(const e of ent.filter(e=>e.w==='t')){ const T=S.teams.find(t=>t.nome===e.da),p=T&&T.staff&&T.staff[e.ruolo]; if(!p) continue; perde(T,e.ruolo); S.merc.push(staff(e.ruolo)); S.staff[e.ruolo]=p; T0().staff=S.staff; Object.assign(p,{sal:e.o.sal,bon:e.o.bon,con:e.o.anni,usc:e.o.uscP||0,opz:e.o.opz||0,int:52,sta:10}); S.scad=S.scad.filter(x=>x[1]!==e.ruolo); via.push(p.nome+' '+p.cogn+' arriva in squadra'); }
   for(const k of Object.keys(S.persi)) if(!S.scad.some(x=>x[1]===k)&&(RUOLI[k]?staff(k).con<=0:slotDi(k)>=0&&S.drv[k].con<=0)) S.scad.push([RUOLI[k]?'t':'p',k]);
   for(const [t,k] of S.scad){ if(t==='t'){ const p=staff(k),sq=S.persi[k]; vice(k); if(sq){ const T=S.teams.find(z=>z.nome===sq); if(T&&T.staff) T.staff[k]=p; } else S.merc.push(p); via.push(p.nome+' '+p.cogn+' lascia'+(sq?' per '+sq:'')); }
-    else if(slotDi(k)>=0){ const p=S.drv[k],sq=S.teams.find(z=>z.nome===S.persi[k]),n=rimpiazza(k); p.con=2; if(sq&&!C().wec){ const i=S.drv[sq.drv[0]].ritmo<S.drv[sq.drv[1]].ritmo?0:1; S.liberi.push(sq.drv[i]); sq.drv[i]=k; } else S.liberi.push(k); via.push(p.nome+' lascia'+(sq?' per '+sq.nome:'')+', arriva '+n.nome); } }
+    else if(slotDi(k)>=0){ const p=S.drv[k],sq=S.teams.find(z=>z.nome===S.persi[k]),su=!sq&&S.persi[k]?Object.keys(CAT).find(q=>q!==S.cat&&mondo(q).some(t=>t.nome===S.persi[k])):0,n=rimpiazza(k); p.con=2; if(sq&&!C().wec){ const i=S.drv[sq.drv[0]].ritmo<S.drv[sq.drv[1]].ritmo?0:1; S.liberi.push(sq.drv[i]); sq.drv[i]=k; } else if(su) RIS.entra(mondo(su).find(t=>t.nome===S.persi[k]),su,k); else S.liberi.push(k); via.push(p.nome+' lascia'+(sq?' per '+sq.nome:su?' e sale in '+CAT[su].b+' con '+S.persi[k]:'')+', arriva '+n.nome); } }
   S.mov=via; }
 function mercatoRivali(){ if(C().wec) return; const l=S.teams.slice(1),q=t=>mediaT(t); S.movR=[]; for(let i=0;i<8&&S.movR.length<3;i++){ const a=pick(l),b=pick(l); if(a===b||q(a)<=q(b)+1) continue; const x=S.drv[a.drv[0]].ritmo<S.drv[a.drv[1]].ritmo?0:1,y=S.drv[b.drv[0]].ritmo>S.drv[b.drv[1]].ritmo?0:1,dx=S.drv[a.drv[x]],dy=S.drv[b.drv[y]]; if(dy.ritmo<dx.ritmo+1.5) continue; [a.drv[x],b.drv[y]]=[b.drv[y],a.drv[x]]; S.movR.push(dy.nome+' passa a '+a.nome); } }
 

@@ -10,7 +10,7 @@ const serieDi=id=>Object.keys(CAT).find(k=>mondo(k).some(t=>flat(t).includes(id)
 const inUso=(id,soloSq)=>Object.keys(CAT).some(k=>mondo(k).some(t=>flat(t).includes(id))||!soloSq&&(k===S.cat?S.liberi:S.lib[k]||[]).includes(id));
 const siglaL=c=>{ const t=c.normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase(),us=new Set(Object.values(S.drv).map(d=>d.sig)); for(let i=2;i<t.length;i++) if(!us.has(t.slice(0,2)+t[i])) return t.slice(0,2)+t[i]; return t.slice(0,3); };
 function genPil(k,lv=.5){ const c=CAT[k],f=R()<.16,id='g'+(++S.uid),us=new Set(Object.values(S.drv).map(d=>d.nome.split(' ').pop())),lc=CP.filter(c=>!us.has(c)),n=pick(f?NP.f:NP.m)+' '+pick(lc.length?lc:CP),eta=c.eta[0]+Math.floor(R()*(c.eta[1]-c.eta[0]+1)),ri=Math.round(cl(c.pil[0]+lv*(c.pil[1]-c.pil[0])+gau(R)*2.6,c.pil[0]-3,c.pil[1]+1)),st=()=>Math.round(cl(ri+gau(R)*6,50,95));
-  S.drv[id]={id,nome:n,naz:pick(NAZ),eta,ritmo:ri,duello:st(),gomme:st(),bagn:st(),sal:rs(c.sal*(.6+Math.pow(Math.max(0,ri-c.pil[0])/(c.pil[1]-c.pil[0]),2)*(k==='wec'?8:3))),con:1+Math.floor(R()*2),mor:65,pun:0,vitt:0,g:f?'f':'m',
+  S.drv[id]={id,nome:n,naz:pick(NAZ),eta,ritmo:ri,duello:st(),gomme:st(),bagn:st(),sal:Math.max(.01,r2((SALK[k][0])+Math.pow(cl((ri-c.pil[0])/(c.pil[1]-c.pil[0]),0,1.1),SALK[k][2])*SALK[k][1]*(k==='f1'?.3:.9))),con:1+Math.floor(R()*2),mor:65,pun:0,vitt:0,g:f?'f':'m',
     pot:Math.round(cl(ri+(eta<25?4+R()*(k==='f3'?27:k==='f2'?18:6):0),ri,96)),sig:siglaL(n.split(' ').pop()),look:look(R)}; return id; }
 let nEq=0; function genEq(ids,num){ const id='e'+(++S.uid); S.drv[id]={id,eq:ids,nome:'N. '+num,naz:'',sig:'#'+num,eta:30,pun:0,vitt:0,sal:0,con:9,look:[0,0,0]}; agg(id); return id; }
 function creaMondi(){ // F2, F3 e WEC nascono insieme alla F1
@@ -26,16 +26,16 @@ function simulaAltre(){ for(const k of Object.keys(CAT)) if(k!==S.cat){ const c=
 function togli(id,nuovo){ for(const k of Object.keys(CAT)){ if(k===S.cat) S.liberi=S.liberi.filter(x=>x!==id); else S.lib[k]=S.lib[k].filter(x=>x!==id);
   for(const t of mondo(k)) for(let i=0;i<t.drv.length;i++){ const e=S.drv[t.drv[i]]; if(e.eq&&e.eq.includes(id)){ e.eq[e.eq.indexOf(id)]=nuovo||genPil(k,.4); agg(e.id); return k; } if(t.drv[i]===id){ t.drv[i]=nuovo||genPil(k,.35); return k; } } } }
 const libK=k=>k===S.cat?S.liberi:S.lib[k];
-function promozioni(){ const mia=new Set(pilMiei()),sal=[];
+function promozioni(){ const mia=new Set([...pilMiei(),...(S.ris?[S.ris.id]:[])]),sal=[];
   const su=(da,a,n)=>{ const c=mondo(da).flatMap(t=>flat(t)).filter(d=>!mia.has(d)&&(a!=='f1'||REA.licOk(d))).sort((p,q)=>S.drv[q].pun-S.drv[p].pun||S.drv[q].ritmo-S.drv[p].ritmo).slice(0,5); let fatti=0;
     for(const id of c){ if(fatti>=n) break; const d=S.drv[id],deb=mondo(a).filter(t=>t!==T0()).flatMap(t=>t.drv.map(x=>({t,x,v:S.drv[x].ritmo+(a==='f1'&&S.drv[x].eta<23?4:0)-Math.max(0,S.drv[x].eta-32)*1.6}))).sort((p,q)=>p.v-q.v)[0]; if(!deb||d.ritmo+(d.pot-d.ritmo)*.45<deb.v-1) continue;
       togli(id); deb.t.drv[deb.t.drv.indexOf(deb.x)]=id; d.con=2; d.sal=rs(CAT[a].sal*(a==='f1'?1.2:1)); const v=S.drv[deb.x]; if(a==='f1'&&v.eta>29) libK('wec').push(deb.x); else if(v.eta<CAT[a].eta[1]+1) libK(a).push(deb.x); fatti++; sal.push(d.nome+(d.ex?', cresciuto con te,':'')+' sale in '+CAT[a].b); } };
   pilMiei().forEach(d=>S.drv[d].ex=1); su('f2','f1',2); su('f3','f2',3);
   // chi è fuori età lascia il posto
-  for(const k of Object.keys(CAT)) for(const t of mondo(k)) if(t!==T0()) for(const id of flat(t)){ const d=S.drv[id],mx={f3:20,f2:24,f1:38,wec:45}[k]; if(d.eta>mx||(d.eta===mx&&R()<.4)){ togli(id); if(k==='f1'||k==='f2') libK('wec').push(id); } }
+  for(const k of Object.keys(CAT)) for(const t of mondo(k)) if(t!==T0()) for(const id of flat(t)){ if(S.ris&&S.ris.id===id) continue; const d=S.drv[id],mx={f3:20,f2:24,f1:38,wec:45}[k]; if(d.eta>mx||(d.eta===mx&&R()<.4)){ togli(id); if(k==='f1'||k==='f2') libK('wec').push(id); } }
   for(const k of Object.keys(CAT)){ let l=[...new Set(libK(k))].filter(id=>!inUso(id,1)).filter(id=>S.drv[id].eta<=({f3:20,f2:24,f1:39,wec:46}[k])).sort((a,b)=>S.drv[b].ritmo-S.drv[a].ritmo).slice(0,9); while(l.length<6) l.push(genPil(k,.2+R()*.45)); if(k===S.cat) S.liberi=l; else S.lib[k]=l; }
-  S.promossi=sal; }
-function pulisci(){ const u=new Set(); Object.keys(CAT).forEach(k=>{ mondo(k).forEach(t=>t.drv.forEach(d=>{ u.add(d); (S.drv[d].eq||[]).forEach(q=>u.add(q)); })); libK(k).forEach(d=>u.add(d)); }); S.pre.forEach(e=>e.w==='p'&&u.add(e.k)); Object.keys(S.drv).forEach(d=>{ if(!u.has(d)) delete S.drv[d]; }); }
+  S.promossi=sal; SAT.promuovi(); }
+function pulisci(){ const u=new Set(); Object.keys(CAT).forEach(k=>{ mondo(k).forEach(t=>t.drv.forEach(d=>{ u.add(d); (S.drv[d].eq||[]).forEach(q=>u.add(q)); })); libK(k).forEach(d=>u.add(d)); }); S.pre.forEach(e=>e.w==='p'&&u.add(e.k)); if(S.ris) u.add(S.ris.id); Object.keys(S.drv).forEach(d=>{ if(!u.has(d)) delete S.drv[d]; }); }
 
 // --- il personaggio ---
 const avBase=()=>({g:'m',pelle:0,capelli:0,cap:0,barba:0,occh:0,abito:0,posa:0});
@@ -74,5 +74,5 @@ function sponsorGara(me,pt,nov){ let fissi=0,bonus=0; const fin=me.filter(z=>!z.
 const quotaEst=(k,i)=>r2(Math.max(.01,valSp(k,i)*.82));
 function estendi(k,i){ const x=Object.values(S.spons).find(z=>z.i===i); if(!x||S.spons[k]) return ''; S.spons[k]={i,fisso:quotaEst(k,i),bonus:'no',bq:0,anni:x.anni,um:cl(x.um+3,0,100)}; T0().spons=S.spons; return SPON[i].n+' compare anche qui: +'+eurs(S.spons[k].fisso)+' a gara'; }
 function spostaSp(da,a){ const x=S.spons[da],y=S.spons[a]; if(!x||da===a) return ''; const v=k=>SPAZI.find(p=>p.k===k).v,q=v(a)/v(da),mv=(z,m)=>({...z,fisso:r2(Math.max(.01,z.fisso*m)),um:cl(z.um+(m>1?6:-Math.min(14,(1-m)*16)),0,100)}); S.spons[a]=mv(x,q); if(y) S.spons[da]=mv(y,1/q); else delete S.spons[da]; T0().spons=S.spons; return SPON[x.i].n+' si sposta: ora vale '+eurs(S.spons[a].fisso)+' a gara'; }
-function scadSponsor(){ const via=[]; for(const k of Object.keys(S.spons)) if(--S.spons[k].anni<=0){ via.push(SPON[S.spons[k].i].n); delete S.spons[k]; } S.spVia=via; return via; }
+function scadSponsor(){ const via=OBI.chiudi(); S.spVia=via; return via; }
 if (typeof module!=='undefined') Object.assign(globalThis,{ab,migliora,oraGara,luceOra,avBase,cogno,pilMiei,metti,agg,cresce,flat,serieDi,inUso,genPil,genEq,creaMondi,cambiaSerie,simulaAltre,togli,promozioni,pulisci,livreaSp,sponsorSq,mkSponsor,apriTr,proponi,firmaSp,sponsorGara,scadSponsor,eurs,conflitto,giornataSp,libK});
