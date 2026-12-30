@@ -263,6 +263,17 @@ body.fed .li.me{background:none;color:inherit;box-shadow:none;font-weight:400}.g
 .stL{display:grid}.stR{display:grid;grid-template-columns:46px 42px minmax(0,1fr) 40px 92px 150px;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--lin);font-variant-numeric:tabular-nums}.stL>:last-child{border-bottom:0}.stR .c{font-size:12.5px;font-weight:700;text-align:center;border-radius:6px;background:var(--lin);padding:2px 0}.stR .c:empty{background:none}.stR .s small{display:block;font-weight:600}.stR .s small svg{width:14px;height:14px;vertical-align:-2px}.stR .p{text-align:right;font-size:17px}.stR .d,.stR .d2{text-align:right;color:var(--sub);font-size:14px}.stR.ex{color:var(--sub)}.stR.cam{background:color-mix(in srgb,#e8b93a 20%,transparent);border-radius:8px}.stR.ora,.stT.ora{box-shadow:inset 3px 0 0 var(--met)}.stB{padding:7px 6px;color:var(--sub);font-size:14px;border-bottom:1px solid var(--lin)}
 .stT{display:grid;grid-template-columns:98px minmax(0,1fr) auto;gap:12px;padding:9px 8px;border-bottom:1px solid var(--lin);align-items:start;font-variant-numeric:tabular-nums}.stT .e{text-align:right}
 @media(max-width:600px){.stR{grid-template-columns:42px 36px auto minmax(0,1fr) 34px;gap:3px 8px}.stR .d{white-space:nowrap}.stR .s{grid-column:3/5}.stR .d{grid-column:3;text-align:left}.stR .d2{grid-column:4/6;text-align:right}.sto>.r{flex-wrap:wrap}.stT>b{font-size:14.5px;white-space:nowrap}.stR .d2{font-size:13px}.stR .d{font-size:13px}.stT{grid-template-columns:88px minmax(0,1fr)}.stT .e{grid-column:2;text-align:left}.stT .e:empty{display:none}.stq{grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:4px}.stq span{padding:7px 3px}.stq b{font-size:19px}.stq small{font-size:11.5px}}
+/* cellulare: righe di tasti in ordine, larghe uguali e facili da premere */
+@media(max-width:600px){
+.w{gap:8px}.w>button{flex:1 1 auto;padding-inline:10px;min-height:46px}.pan .w>button{font-size:15px}.pan>.w:has(>button:nth-child(3):last-child)>button{padding-inline:7px;font-size:14.5px;white-space:nowrap}
+.sopra:has(>button:nth-child(3)){display:grid!important;grid-template-columns:1fr 1fr;gap:8px;position:static!important;margin-top:10px}.sopra:has(>button:nth-child(3))>button{margin:0;min-height:46px}.sopra:has(>button:nth-child(3))>button.p{grid-column:1/-1;justify-content:center}.lnk{padding-block:7px}
+#gara .ordi .g button{display:grid!important;grid-auto-flow:row!important;justify-items:center!important;align-content:center!important;gap:3px!important;text-align:center;font-size:13.5px!important;padding:6px 2px!important;min-height:58px!important;line-height:1.15;white-space:nowrap}#gara .ordi .g button svg{margin:0}#gara .luci{top:26%}#vista .alto{max-width:104px!important;overflow:hidden}
+.rg{grid-template-columns:minmax(0,1fr) 38px 38px 84px;gap:4px}.rg .chi{gap:8px;padding:2px 0;min-width:0}.rg .chi>:first-child{width:32px!important;height:32px!important;flex:none}.rg .chi span{min-width:0;overflow-wrap:anywhere}.rg .chi b{font-size:15px;overflow-wrap:normal}.rg .chi small{font-size:12px}.rg .az{gap:2px}.rg .az button{width:41px;min-height:44px}
+nav .n{right:50%;transform:translateX(calc(50% + 17px))}
+.pan>.r:has(>h2):has(>.w){flex-wrap:wrap}.pan>.r:has(>h2)>.w{flex:1 1 100%}.pan .r>b{overflow-wrap:anywhere}
+.d3 .et.edl{min-width:0;font-size:12px;padding:6px 9px;border-radius:10px}.d3 .et.edl::after{content:'';position:absolute;inset:-7px -3px}
+}
+.obi .r{align-items:start;gap:10px}.obi .r small{flex:1;min-width:0}.obi .r b{flex:none;max-width:50%;text-align:right}
 </style>
 <div id="app" class="solo"><main id="main"><h1>PC Motorsport Manageriale 26</h1><p id="car">Preparo i box…</p></main></div>
 <div id="toast" role="status"></div>
@@ -295,12 +306,12 @@ body.fed .li.me{background:none;color:inherit;box-shadow:none;font-weight:400}.g
 <script src="colonna.js?h=8963294d9e7d"></script>
 <script src="stemmi.js?h=3a5260f34c59"></script>
 <script src="guida.js?h=7f40e5da269b"></script>
-<script src="novita.js?h=ec538c46e828"></script>
+<script src="novita.js?h=f42e7c724b7a"></script>
 <script src="apertura.js?h=13d402d3f115"></script>
 <script src="motori.js?h=85f66d0e5173"></script>
 <script src="suono.js?h=c7181b8d189f"></script>
 <script src="modelli.js?h=314b1a59eace"></script>
-<script src="tre.js?h=591a93755381"></script>
+<script src="tre.js?h=028d69849e72"></script>
 <script src="modelli2.js?h=d15b7d4a3ccc"></script>
 <script src="caratteri.js?h=e6b6bb731911"></script>
 <script src="marchi.js?h=15c7497f1b00"></script>
@@ -1006,7 +1017,10 @@ const azioni={
  ord(k){ if(G.r.muto) return toast('La radio non funziona: gli ordini non arrivano'); if(k==='scambio') return apriOrd(); ordina(G.r,k); torre(); radio(); }, vel(v){ G.vel=+v; if(G.pausa) azioni.pausa(); seleziona('vel',v); }, pausa(){ if(G.r.fine) return; G.pausa=!G.pausa; const b=$('#bp'); b.innerHTML=ic(G.pausa?'play':'pausa'); b.setAttribute('aria-label',G.pausa?'Riprendi':'Pausa'); b.classList.toggle('p',G.pausa); }, rad(v){ G.rad=+v; const e=$('#gara').classList; e.toggle('rad',G.rad>0); e.toggle('dat',G.rad===2); seleziona('rad',v); vDati(); }, cam(m){ if(m==='muro'){ if(!TRE.mostra($('#vista'),'muro')) return; } else { if(TRE.kind==='muro') TRE.mostra($('#vista'),'gara',null,null,G.r); TRE.camera(m); } $('#gara').classList.toggle('muro',m==='muro'); seleziona('cam',m); }, seg(d){ if(TRE.kind==='muro'){ TRE.mostra($('#vista'),'gara',null,null,G.r); $('#gara').classList.remove('muro'); seleziona('cam',TRE.mode); } TRE.camera(null,d); seleziona('seg',d); }, fine(){ chiudiGara(); $('#main').scrollTop=0; },
  avanti(){ avanti(); salva(); tab='ufficio'; disegna(); $('#main').scrollTop=0; }, anno(){ nuovoAnno(); tab='ufficio'; { const l=[...(S.rit0||[]),...(S.mov||[]),...(S.movR||[]),...(S.promossi||[])]; salva(); if(l.length) apriF(()=>`<h2>Come cambia la griglia nel ${S.anno}</h2><ul class="nvl">${l.slice(0,14).map(x=>`<li>${es(x)}</li>`).join('')}</ul>${B('chiudi','Buona stagione!','p')}`); else fa('Buona stagione!'); }; } };
 const seleziona=(k,v)=>document.querySelectorAll(`[data-a^="${k}:"]`).forEach(b=>b.classList.toggle('on',b.dataset.a===k+':'+v));
-document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b||b.disabled||(b.id==='velo'&&e.target!==b)) return; const [k,...a]=b.dataset.a.split(':'); azioni[k](...a); });
+// se la pagina si ridisegna mentre il dito è giù, il tasto premuto sparisce e il telefono butta via il tocco: lo recupero qui
+let tocG=null,tocF=0,tocC=0; document.addEventListener('pointerdown',e=>{ const b=e.isPrimary&&e.target.closest&&e.target.closest('[data-a]'); tocG=b?{b,tg:e.target,a:b.dataset.a,velo:b.id==='velo',v:!!b.closest('#velo'),x:e.clientX,y:e.clientY,t:performance.now()}:null; },true); document.addEventListener('pointercancel',()=>tocG=null,true);
+document.addEventListener('pointerup',e=>{ const g=tocG; tocG=null; if(!g||g.velo||g.b.isConnected&&g.tg.isConnected||Math.hypot(e.clientX-g.x,e.clientY-g.y)>12||performance.now()-g.t>900) return; const via=()=>{ if(tocC>g.t) return; const n=[...document.querySelectorAll('[data-a]')].filter(z=>z.dataset.a===g.a&&!z.disabled&&!!z.closest('#velo')===g.v&&z.getClientRects().length).map(z=>{ const q=z.getBoundingClientRect(); return [z,Math.hypot(Math.max(q.left-e.clientX,0,e.clientX-q.right),Math.max(q.top-e.clientY,0,e.clientY-q.bottom)),0]; }).map((z,_,l)=>[z[0],z[1],l.length]).sort((u,v)=>u[1]-v[1])[0]; if(!n||n[1]>70&&n[2]>1) return; tocF=0; n[0].click(); tocF=performance.now(); }; g.b.isConnected?setTimeout(via,60):via(); },true); document.addEventListener('click',e=>{ if(e.isTrusted&&e.target.closest&&e.target.closest('[data-a]')) tocC=performance.now(); },true);
+document.addEventListener('click',e=>{ if(e.isTrusted&&performance.now()-tocF<450){ tocF=0; return; } const b=e.target.closest('[data-a]'); if(!b||b.disabled||(b.id==='velo'&&e.target!==b)) return; const [k,...a]=b.dataset.a.split(':'); azioni[k](...a); });
 document.addEventListener('input',e=>{ if(e.target.id==='nome') bozza.nome=e.target.value; }); document.addEventListener('submit',e=>{ e.preventDefault(); azioni.inizia(); });
 const TAS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]},giu=new Set(),leva=()=>{ const v=TRE.viva; if(!viva||!v||!v.leva) return; v.leva=[...giu].reduce((q,k)=>[q[0]+TAS[k][0],q[1]+TAS[k][1]],[0,0]); };
 document.addEventListener('keyup',e=>{ if(giu.delete(e.key)) leva(); }); window.addEventListener('blur',()=>{ giu.clear(); leva(); });
