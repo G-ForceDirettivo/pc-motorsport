@@ -261,7 +261,7 @@ html{-webkit-text-size-adjust:100%}*{-webkit-tap-highlight-color:transparent}but
 <script src="stemmi.js?h=b69d757c30d6"></script>
 <script src="guida.js?h=b11ebb95e7f4"></script>
 <script src="novita.js?h=0f02d371ba41"></script>
-<script src="apertura.js?h=ea3f222a8c7b"></script>
+<script src="apertura.js?h=13d402d3f115"></script>
 <script src="motori.js?h=85f66d0e5173"></script>
 <script src="suono.js?h=c7181b8d189f"></script>
 <script src="modelli.js?h=314b1a59eace"></script>
@@ -878,7 +878,7 @@ function togliC(id){ try{ localStorage.removeItem('cs-c-'+id); localStorage.setI
 document.addEventListener('change',e=>{ if(e.target.id==='gsel') azioni.cap(e.target.value); });
 function carica(s){ S=aggiorna(s); G=null; foglio=null; if(!S.cid) S.cid='v0'; if(menu){ const j=JSON.stringify(S); try{ localStorage.setItem(KEY,j); }catch(e){} if(!elenco().some(e=>e.id===S.cid)) archivia(j); disegna(); return; } if(S&&S.wk&&S.wk.st==='gara'){ if(S.gara&&riprendiGara()) return; S.wk.st=S.wk.quali?'quali':'pre'; } disegna(); }
 const hot=window.claude&&window.claude.hot; hot&&hot.snapshot&&hot.snapshot(()=>({b:bozza,tab}));
-const via0=d=>{ if(d&&d.b){ bozza={...bozza,...d.b}; tab=d.tab||'ufficio'; } try{ localStorage.removeItem('capo-scuderia-1'); }catch(e){} let l=leggi(); if(l&&l.v!==3) l=null; if(!l&&d!==2){ scorta('readonly',o=>o.get('j')).then(j=>{ if(j){ try{ localStorage.setItem(KEY,j); }catch(e){} } }).catch(()=>{}).then(()=>{ if(!leggi()&&window.CARRIERA) try{ localStorage.setItem(KEY,window.CARRIERA); }catch(e){} via0(2); }); return; } try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){} if(l) carica(l); AP.avvia(VERS); mostraNovita(); let f=0; const t=setTimeout(()=>{ f=1; if(!S) disegna(); },4000);
+const via0=d=>{ if(d&&d.b){ bozza={...bozza,...d.b}; tab=d.tab||'ufficio'; } try{ localStorage.removeItem('capo-scuderia-1'); }catch(e){} let l=leggi(); if(l&&l.v!==3) l=null; if(!l&&d!==2){ scorta('readonly',o=>o.get('j')).then(j=>{ if(j){ try{ localStorage.setItem(KEY,j); }catch(e){} } }).catch(()=>{}).then(()=>{ if(!leggi()&&window.CARRIERA) try{ localStorage.setItem(KEY,window.CARRIERA); }catch(e){} via0(2); }); return; } try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){} if(l) carica(l); AP.avvia(VERS,mostraNovita); let f=0; const t=setTimeout(()=>{ f=1; if(!S) disegna(); },4000);
  if(!l&&!(window.claude&&window.claude.use)){ clearTimeout(t); disegna(); }
  collega().then(n=>{ clearTimeout(t); if(n&&n.v!==3) n=null; if(n&&(!S||(n.ora||0)>(S.ora||0)+1000)&&!G){ carica(n); if(l) toast('Trovata una partita più recente'); } else if(menu) disegna(); else if(!S&&!f) disegna(); else if(S) salva(); }); };
 hot&&hot.ready?hot.ready(via0):via0(hot&&hot.data);
