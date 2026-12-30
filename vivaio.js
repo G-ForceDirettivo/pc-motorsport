@@ -30,7 +30,7 @@ function nuovoV(z){ const Z=VZO[z],f=R()<.3,us=new Set([...Object.values(S.drv).
  const l=ritV(r); r.cat=eta===14?'kart':eta===15?(l>50?'f4':'kart'):eta===16?'f4':l>58?'f3':'f4'; r.sq=squadreV(r.cat)[1]; r.scade=S.stag*100+S.round+5; return r; }
 // --- osservatori ---
 const ossC=()=>rs(.06*eurV());
-function osserva(z){ const V=viv0(); if(V.oss||!VZO[z]) return ''; if(S.giorni<1) return 'Hai finito le giornate'; S.giorni--; S.soldi=r2(S.soldi-ossC()); V.oss={z}; usa('tal',2); return 'Osservatori in viaggio: '+VZO[z][0]+'. Tornano dopo la gara'; }
+function osserva(z){ const V=viv0(); if(V.oss||!VZO[z]) return ''; const x=SCO.libero(); return x?SCO.manda(x.id,'gio',{...SCO.G0(),z,t:1}):'Gli osservatori sono tutti in viaggio'; }
 function segui(id){ const r=viv0().no.find(x=>x.id===+id); if(!r) return ''; if(S.giorni<1) return 'Hai finito le giornate'; S.giorni--; const e=esito('tal'); usa('tal',2); r.vis=cl(r.vis+[.08,.18,.3,.42][3-e.i],0,1); const s=stimaV(r); return 'Hai visto '+r.nome+' in pista: potenziale '+(s[0]===s[1]?s[0]:'tra '+s[0]+' e '+s[1]); }
 function ingaggia(id){ const V=viv0(),r=V.no.find(x=>x.id===+id); if(!r) return ''; if(V.r.length>=postiV()) return 'Non hai posti liberi: amplia l’Academy'; const c=ingV(r); if(S.soldi<c) return 'Non hai abbastanza soldi in cassa'; S.soldi=r2(S.soldi-c); V.no=V.no.filter(x=>x!==r); V.r.push(r); r.vis=cl(r.vis+.1,0,1); r.sto.unshift({a:S.anno,t:'Entra nel vivaio a '+r.eta+' anni'}); usa('tal'); return r.nome+' entra nel vivaio'; }
 // --- scelte sul ragazzo ---

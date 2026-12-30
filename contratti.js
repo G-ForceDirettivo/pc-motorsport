@@ -14,7 +14,7 @@ const eta=p=>p.ruolo?1:p.eta<24?1.2:p.eta>33?.55:1;
 const valM=p=>rz((p.ruolo?salM(p)*(S.cat==='f3'?.7:S.cat==='f2'?.9:1.6):valPil(p))*(.55+.25*Math.max(1,p.con)));
 const slotDi=id=>pilMiei().indexOf(id);
 // quello che si vede di chi non lavora per te dipende dal tuo occhio per il talento
-const vista=(p,v)=>{ const w=Math.max(0,9-ab('tal')); if(!w) return ''+Math.round(v); const h=[...String(p.id)+p.eta].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7),o=((h>>>3)%100/100-.5)*w*.9; return Math.round(cl(v+o-w/2,40,99))+'-'+Math.round(cl(v+o+w/2,41,99)); };
+const vista=(p,v,q)=>{ const w=Math.max(0,9-ab('tal'))*(p.ruolo?1:1-(q??SCO.prec(p.id))); if(w<.6&&w) return ''+Math.round(v); if(!w) return ''+Math.round(v); const h=[...String(p.id)+p.eta].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7),o=((h>>>3)%100/100-.5)*w*.9; return Math.round(cl(v+o-w/2,40,99))+'-'+Math.round(cl(v+o+w/2,41,99)); };
 const sqDi=id=>{ for(const k of Object.keys(CAT)) for(const t of mondo(k)) if(flat(t).includes(id)) return {t,k}; return null; };
 
 // --- apertura di una trattativa: rin rinnovo, lib svincolato, acq acquisto da un'altra squadra ---
