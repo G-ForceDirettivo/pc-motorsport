@@ -59,7 +59,7 @@ const PROP={
 function rispondi(id,ok){ const i=S.prop.findIndex(q=>q.id===id); if(i<0) return ''; const q=S.prop[i]; S.prop.splice(i,1); if(!chi(q)&&q.tipo!=='spons') return ''; return PROP[q.tipo].f(q,ok); }
 
 // --- in gara: ogni pilota valuta da solo se attaccare, difendersi o gestire ---
-function pensaPilota(r,x,i,v){ if(x.gt||r.sc||x.k==='I'||r.lap%2){ if(r.sc||x.k==='I') x.mp='nor'; return; } const me=x.t===0,vi=vitaG(r,x.k),us=x.age/vi,ga=i?x.tot-v[i-1].tot:99,gd=i<v.length-1?v[i+1].tot-x.tot:99,ri=(r.L-r.lap)/r.L,co=x.cor;
+function pensaPilota(r,x,i,v){ if(x.gt||r.sc||bagK(x.k)||r.lap%2){ if(r.sc||bagK(x.k)) x.mp='nor'; return; } const me=x.t===0,vi=vitaG(r,x.k),us=x.age/vi,ga=i?x.tot-v[i-1].tot:99,gd=i<v.length-1?v[i+1].tot-x.tot:99,ri=(r.L-r.lap)/r.L,co=x.cor;
   const op={atk:(ga<1.7?1.25:0)*(.55+co)+(ri<.14?.45:0)+(x.pos===11&&ga<3?.3:0)-Math.max(0,us-.62)*3.2-r.w*.8,def:(gd<1.3?1:0)-Math.max(0,us-.85)*2.4,ges:Math.max(0,us-.58)*2.3+(ga>4&&gd>4?.62:0)+(x.pos===1&&gd>6?.4:0)-(ri<.12?.7:0),nor:.58};
   const n=Object.keys(op).sort((a,b)=>op[b]-op[a])[0]; if(n!==x.mp&&op[n]>op[x.mp||'nor']+.14){ x.mp=n; x.us=us; if(me&&r.lap-(x.ud||-99)>r.L*.15&&n!=='nor'){ x.ud=r.lap; dicoP(r,x,n==='atk'?(ga<1.7?`ho ${v[i-1].sig} a ${fmt(ga)} secondi, ci provo.`:'siamo alla fine, do tutto.'):n==='def'?`${v[i+1].sig} è a ${fmt(gd)} secondi, penso a difendermi.`:us>.75?'le gomme calano, le porto con calma.':'sono solo, risparmio gomme e motore.'); } } }
 const dicoP=(r,x,t,b)=>r.msg.push({l:gv(r,r.lap),chi:'pil',n:x.eq?cogno(S.drv[x.eq[x.pi]]):cogno(S.drv[x.d]),t:vari(t[0].toUpperCase()+t.slice(1)),big:b||0});
@@ -70,9 +70,9 @@ function ordina(r,cosa,solo){ if(solo){ if(r.fine||solo.out) return; if(cosa==='
   if(!ok){ dico(r,'ip',cosa==='spingi'?'Non sono d’accordo: con queste gomme spingere non paga. Restiamo sul piano.':cosa==='calma'?'Se rallentiamo adesso ci passano. Restiamo sul piano.':'Scambiarli ora ci fa perdere tempo a tutti e due. Lascio stare.',1); return; }
   const ob=x=>{ const d=chiP(x),p=psi(d); return r.f()<cl(.5+d.mor/240+ab('lead')*.022-p.ego/330+peso(d)/120,.1,.97); };
   if(cosa==='scambio'){ if(m.length<2){ dico(r,'ip','Abbiamo una sola auto in pista.',1); r.chiam++; return; } const [a,b]=m.sort((p,q)=>p.tot-q.tot); if(b.tot-a.tot>4){ dico(r,'ip','Sono troppo lontani per scambiarli.',1); r.chiam++; return; }
-    const da=chiP(a),db=chiP(b); if(ob(a)){ r.swap=[b.d,a.d]; da.mor=cl(da.mor-6,0,100); db.mor=cl(db.mor+3,0,100); ricorda(da,'Ho dovuto cedere la posizione',-4); ricorda(db,'La squadra mi ha aiutato',3); dicoP(r,a,'va bene, lo lascio passare. Ma ne riparliamo.',1); } else dicoP(r,a,psi(da).ego>60?'sono più veloce io. Non mi sposto.':'se vuole la posizione, se la prenda in pista.',1); return; }
+    r.chiam++; GEN.ordine(r,'chiedi'); return; }
   dico(r,'ip','Ricevuto, passo il messaggio ai piloti.',0);
-  m.forEach(x=>{ const us=x.k==='I'?0:x.age/vitaG(r,x.k),v=r.cars.filter(y=>!y.out&&!y.gt).sort((p,q)=>p.tot-q.tot),i=v.indexOf(x),gd=i<v.length-1?v[i+1].tot-x.tot:99;
+  m.forEach(x=>{ const us=bagK(x.k)?0:x.age/vitaG(r,x.k),v=r.cars.filter(y=>!y.out&&!y.gt).sort((p,q)=>p.tot-q.tot),i=v.indexOf(x),gd=i<v.length-1?v[i+1].tot-x.tot:99;
     if(cosa==='spingi'&&us>.88){ dicoP(r,x,'impossibile, le gomme sono finite. Se spingo non arrivo in fondo.',1); return; } if(cosa==='calma'&&gd<1){ dicoP(r,x,`ho ${v[i+1].sig} negli scarichi, se rallento mi passa.`,1); return; }
     if(!ob(x)){ dicoP(r,x,cosa==='spingi'?'sto già andando al massimo.':'no, il ritmo c’è, continuo così.',1); return; }
     x.modo=cosa==='spingi'?1:-1; x.mg=Math.round(r.L*.16); dicoP(r,x,cosa==='spingi'?'ricevuto, spingo.':'ok, gestisco.',0); }); }

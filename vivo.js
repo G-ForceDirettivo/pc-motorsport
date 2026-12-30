@@ -14,7 +14,7 @@ function settori(r,x,t,pit){ const q=nSet(r.c),n=[0,1,2].map(()=>(Math.random()-
 // dove rientra chi si ferma adesso
 function finestra(r,x){ if(x.out||r.fine||r.nos||!r.lap) return null; const co=(r.c.box+(r.wec?14:0))*(r.sc?.5:1)+.4,v=r.cars.filter(y=>y!==x&&!y.out&&!!y.gt===!!x.gt).sort((a,b)=>a.tot-b.tot),T=x.tot+co,i=v.filter(y=>y.tot<T).length,a=v[i-1],b=v[i],da=a?T-a.tot:null,db=b?b.tot-T:null; return {pos:i+1,a:a&&a.sig,b:b&&b.sig,da,db,co,tr:da!=null&&da<1.6?2:da!=null&&da<3.5?1:0,m:dif().cons?0:1}; }
 // quanto reggono ancora le gomme, in giri, e quanto costano adesso
-function statoG(r,x){ if(x.k==='I') return {us:Math.min(1,x.age/45),g:null,p:0}; const v=vitaG(r,x.k); return {us:Math.min(1.2,x.age/v),g:Math.max(0,Math.round((v-x.age)/r.m)),p:degr(r,x.k,x.age),dp:degr(r,x.k,x.age+r.m)-degr(r,x.k,x.age)}; }
+function statoG(r,x){ if(bagK(x.k)) return {us:Math.min(1,x.age/45),g:null,p:0}; const v=vitaG(r,x.k); return {us:Math.min(1.2,x.age/v),g:Math.max(0,Math.round((v-x.age)/r.m)),p:degr(r,x.k,x.age),dp:degr(r,x.k,x.age+r.m)-degr(r,x.k,x.age)}; }
 // un distacco che cala o cresce rispetto a tre giri fa
 function andaturaG(r){ r.hg=r.hg||[]; const v=classGara(r).filter(x=>!x.out),o={}; v.forEach((x,i)=>{ if(i) o[x.d]=[v[i-1].d,x.tot-v[i-1].tot]; }); r.hg.push(o); if(r.hg.length>4) r.hg.shift(); }
 const tendenza=(r,x)=>{ const h=r.hg; if(!h||h.length<2) return 0; const a=h[0][x.d],b=h[h.length-1][x.d]; return a&&b&&a[0]===b[0]?(b[1]-a[1])/(h.length-1):0; };
@@ -44,7 +44,7 @@ const nomeR=x=>x?(x.gt?x.sig:cogno(S.drv[x.eq?x.eq[x.pi]:x.d])):'';
 function parla(r,x,k,y){ const d=x.eq?S.drv[x.eq[x.pi]]:S.drv[x.d],b=RAD[k],l=b[tono(d)]||b.freddo; r.rd=r.rd||{}; let c=l.map((t,i)=>[t,k+tono(d)+i]).filter(q=>!r.rd[q[1]]); if(!c.length) return 0; const [t,id]=c[Math.floor(Math.random()*c.length)]; if(t.includes('{a}')&&!y) return 0; r.rd[id]=1; x.up=r.lap; dicoP(r,x,t.replace('{a}',nomeR(y)),['vince','podio','lenta','lite','danni'].includes(k)?1:0); return 1; }
 function radioP(r,scP,wP){ const o=classGara(r),L=r.lap,m=r.cars.filter(x=>!x.t&&!x.out),P=p=>Math.random()<p; if(!m.length) return;
   if(r.fine){ m.forEach(x=>{ const p=o.indexOf(x)+1; parla(r,x,p===1?'vince':p<=3?'podio':p<=(r.sprint?PUNTI_SP.length:10)?'punti':'fuori'); }); return; }
-  let detto=0; for(const x of m){ const p=o.indexOf(x),v=x.vp,lib=L-(x.up==null?-99:x.up)>r.m*.8; x.vp=p; const us=x.k==='I'?0:x.age/vitaG(r,x.k),ult=x.soste[x.soste.length-1],dn=x.dn?x.dn.ala+x.dn.gom+x.dn.pos:0,ddn=dn-(x.dv||0); x.dv=dn;
+  let detto=0; for(const x of m){ const p=o.indexOf(x),v=x.vp,lib=L-(x.up==null?-99:x.up)>r.m*.8; x.vp=p; const us=bagK(x.k)?0:x.age/vitaG(r,x.k),ult=x.soste[x.soste.length-1],dn=x.dn?x.dn.ala+x.dn.gom+x.dn.pos:0,ddn=dn-(x.dv||0); x.dv=dn;
     if(detto||r.wec&&!lib) continue; if(ult&&ult.l===L){ if(ult.err){ detto=parla(r,x,'lenta'); if(detto&&P(.8)) dico(r,'mec',RISP.lenta[Math.floor(Math.random()*2)],0); } else if(P(.4)) detto=parla(r,x,'rapida'); continue; }
     if(ddn>.25){ detto=parla(r,x,'danni'); continue; } if(!lib) continue;
     if(L===1){ if(P(.75)) detto=parla(r,x,'via'); continue; } if(r.sc&&!scP){ if(P(.5)) detto=parla(r,x,'sc'); continue; } if(r.w>.05&&wP<=.05){ if(P(.7)) detto=parla(r,x,'pioggia'); continue; }

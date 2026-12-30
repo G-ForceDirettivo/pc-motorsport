@@ -1,12 +1,12 @@
 // Telecronaca scritta: una voce racconta, un'ex pilota spiega. Non cambia nulla della gara, la guarda soltanto.
-const CRO=(()=>{ const VO={t:'Marco Bellandi',c:'Ilaria Fontana'},K={S:'morbide',M:'medie',H:'dure',I:'intermedie'},R=()=>Math.random();
+const CRO=(()=>{ const VO={t:'Marco Bellandi',c:'Ilaria Fontana'},K={S:'morbide',M:'medie',H:'dure',I:'intermedie',W:'da bagnato estremo'},R=()=>Math.random();
  const T={via:['Si spengono i semafori, si parte a {L}!','Via! {n} macchine lanciate verso la prima curva di {L}.','Partiti! {A} scatta bene davanti a tutti.'],
   via2:['{A} tiene la testa dopo il primo giro, {B} è subito dietro.','Primo giro in archivio: {A}, {B} e {C} davanti.','{A} esce indenne dalla mischia e guida il gruppo.'],
   su:['Che partenza di {A}: ha già guadagnato {n} posizioni!','Guardate {A}, è risalito di {n} posti in pochi chilometri.','{A} ha trovato il varco giusto al via, più {n} posizioni.'],
   giu:['Partenza da dimenticare per {A}, ha perso {n} posizioni.','{A} è rimasto imbottigliato: meno {n} posti.'],
   testa:['Cambio al vertice! {A} passa {B} e comanda la gara.','{A} è in testa! {B} non ha potuto fare nulla.','Nuovo leader: {A}. {B} deve inseguire.'],
   sor:['{A} infila {B} ed è {p}°.','Sorpasso! {A} si prende la {p}ª posizione ai danni di {B}.','{A} rompe gli indugi e supera {B}: è {p}°.','Dentro {A}, all’esterno {B} deve alzare il piede. {p}ª posizione.','{A} sfrutta la scia e lascia {B} alle spalle.','{B} chiude la porta, ma {A} era già passato: {p}°.'],
-  box:['{A} rientra ai box, monta gomme {k}.','Sosta per {A}: {s} secondi, riparte con le {k}.','{A} ai box dal {p}° posto. Gomme {k} per lui.'],
+  box:['{A} rientra ai box, monta gomme {k}.','Sosta per {A}: {s} secondi, riparte con gomme {k}.','{A} ai box dal {p}° posto. Gomme {k} per lui.'],
   lunga:['Problema ai box per {A}: {s} secondi fermo!','Il dado non viene via! {A} perde un’eternità, {s} secondi.'],
   rit:['{A} si ferma. La sua gara finisce qui.','Ritiro per {A}, scende dalla macchina scuotendo la testa.','Niente da fare per {A}: è fuori.'],
   botto:['Contatto! {A} finisce contro le barriere.','{A} è a muro! Il pilota si muove, esce da solo.'],

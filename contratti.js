@@ -18,7 +18,7 @@ const buonus=p=>rz(p.sal*Math.max(1,p.con)*.4);
 function buona(p){ S.soldi=r2(S.soldi-buonus(p)); }            // buonuscita a chi lascia prima della scadenza
 function pescaRiserva(k,no){ const l=libK(k).filter(x=>x!==no).sort((a,b)=>S.drv[b].ritmo-S.drv[a].ritmo); const id=l[0]; if(!id) return null; if(k===S.cat) S.liberi=S.liberi.filter(x=>x!==id); else S.lib[k]=S.lib[k].filter(x=>x!==id); S.drv[id].con=1; return id; }
 function perde(T,ruolo){ T.staff[ruolo]=mkStaff(ruolo,{f3:55,f2:60,f1:68,wec:68}[S.cat]); if(ruolo==='st') T.st-=4; if(ruolo==='mec') T.box-=4; if(ruolo==='ip') T.ip-=4; if(ruolo==='dt') T.auto[0]-=1; if(ruolo==='pu') T.auto[1]-=1; }
-function vice(ruolo){ const v=staff(ruolo),n=mkStaff(ruolo,Math.max(52,v.ab-9)); n.int=52; n.con=1; S.staff[ruolo]=n; T0().staff=S.staff; psi(n); return n; }
+function vice(ruolo){ const v=staff(ruolo),n=GEN.sale(ruolo)||Object.assign(mkStaff(ruolo,Math.max(52,v.ab-9)),{int:52,con:1}); n.da=S.anno; S.staff[ruolo]=n; T0().staff=S.staff; psi(n); return n; }
 function rimpiazza(id,sost){ const s=slotDi(id),ok=sost&&S.liberi.includes(sost); if(ok){ S.liberi=S.liberi.filter(x=>x!==sost); S.drv[sost].con=1; } const n=ok?sost:pescaRiserva(S.cat,id)||genPil(S.cat,.3); metti(s,n); S.drv[n].mor=70; psi(S.drv[n]); return S.drv[n]; }
 function svincola(w,k){ const p=w==='t'?staff(k):S.drv[k],c=buonus(p); if(S.soldi<c) return 'Non hai abbastanza soldi per la buonuscita'; S.soldi=r2(S.soldi-c); let n; if(w==='t'){ n=vice(k); p.int=35; S.merc.push(p); } else { n=rimpiazza(k); S.liberi.push(k); p.con=1; } delete S.vend[k]; RK.forEach(z=>dInt(z,-2)); return nomeP(p)+' è libero. Al suo posto '+nomeP(n); }
 
@@ -27,7 +27,7 @@ function organicoT(t){ const i=S.teams.indexOf(t); if(i>=0) organico(i); }
 
 // --- fine anno: chi parte, chi arriva ---
 function chiudiContratti(){ const via=[]; const ent=S.pre.slice();
-  for(const e of ent.filter(e=>e.w==='p')){ const v=pilMiei()[e.slot],p=S.drv[e.k]; if(!p||slotDi(e.k)>=0) continue; togli(e.k,null); metti(e.slot,e.k); if(!inUso(v)) S.liberi.push(v); Object.assign(p,{sal:e.o.sal,st:e.o.st,bon:e.o.bon,con:e.o.anni,usc:e.o.uscP||0,opz:e.o.opz||0,mor:76,ex:1}); S.scad=S.scad.filter(x=>x[1]!==v); via.push(p.nome+' arriva in squadra'); }
+  for(const e of ent.filter(e=>e.w==='p')){ const v=pilMiei()[e.slot],p=S.drv[e.k]; if(!p||slotDi(e.k)>=0) continue; togli(e.k,null); metti(e.slot,e.k); if(!inUso(v)) S.liberi.push(v); Object.assign(p,{sal:e.o.sal,st:e.o.st,obb:e.o.obb||0,bon:e.o.bon,con:e.o.anni,usc:e.o.uscP||0,opz:e.o.opz||0,mor:76,ex:1}); S.scad=S.scad.filter(x=>x[1]!==v); via.push(p.nome+' arriva in squadra'); }
   for(const e of ent.filter(e=>e.w==='t')){ const T=S.teams.find(t=>t.nome===e.da),p=T&&T.staff&&T.staff[e.ruolo]; if(!p) continue; perde(T,e.ruolo); S.merc.push(staff(e.ruolo)); S.staff[e.ruolo]=p; T0().staff=S.staff; Object.assign(p,{sal:e.o.sal,bon:e.o.bon,con:e.o.anni,usc:e.o.uscP||0,opz:e.o.opz||0,int:52,sta:10}); S.scad=S.scad.filter(x=>x[1]!==e.ruolo); via.push(p.nome+' '+p.cogn+' arriva in squadra'); }
   for(const k of Object.keys(S.persi)) if(!S.scad.some(x=>x[1]===k)&&(RUOLI[k]?staff(k).con<=0:slotDi(k)>=0&&S.drv[k].con<=0)) S.scad.push([RUOLI[k]?'t':'p',k]);
   for(const [t,k] of S.scad){ if(t==='t'){ const p=staff(k),sq=S.persi[k]; vice(k); if(sq){ const T=S.teams.find(z=>z.nome===sq); if(T&&T.staff) T.staff[k]=p; } else S.merc.push(p); via.push(p.nome+' '+p.cogn+' lascia'+(sq?' per '+sq:'')); }
