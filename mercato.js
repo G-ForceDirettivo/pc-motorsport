@@ -70,7 +70,7 @@ function valuta(){ const t=S.tc,p=pers(t),m=psi(p),o=t.mia,v=[],add=(n,x)=>{ x=M
   add('Stipendio',cl((o.sal/t.rif.sal-1)*95,-60,38)); add('Durata del contratto',-6*Math.abs(o.anni-t.rif.anni));
   if(t.w==='p') add(o.st==='prima'?'Prima guida':o.st==='seconda'?'Seconda guida':'Pari con il compagno',o.st==='prima'?m.ego/7:o.st==='seconda'?-m.ego/4:t.rif.st==='prima'?-5:2);
   const da=t.serie&&t.serie!==S.cat; add(da?'Salire di categoria':'Ambizione: la nostra auto è la '+atteso(0)+'ª',da?16:(quota(S.cat,T0())-(m.amb/100)*valQ(p)*1.05)*26);
-  if(t.tipo==='rin') add('Rapporto con te',(relaz(p)-54)*.3+peso(p)*.7); if(o.bon) add('Premio per i risultati',4+m.cor/25); if(o.usc) add('Clausola d’uscita',3+m.amb/11); if(o.opz) add('Opzione a tuo favore',-5-m.ego/22); if(o.pre) add('Premio alla firma',7);
+  if(t.tipo==='rin') add('Rapporto con te',(relaz(p)-54)*.3+peso(p)*.7); if(t.tipo==='rin'&&t.w==='p') add('Il confronto con il compagno',DUE.peso(t.k)); if(o.bon) add('Premio per i risultati',4+m.cor/25); if(o.usc) add('Clausola d’uscita',3+m.amb/11); if(o.opz) add('Opzione a tuo favore',-5-m.ego/22); if(o.pre) add('Premio alla firma',7);
   GEN.valuta(t,p,m,o,add);
   if(t.tipo==='acq'&&t.quando==='poi'&&!S.inverno&&S.round<NR()*.35) add('È presto per decidere',-(.35-S.round/NR())*42);
   add('La tua reputazione',(S.io.rep-CAT[S.cat].rep[0]-14)*.12); add('Come tratti: affari e gestione persone',(ab('aff')-5)*1.3+(ab('lead')-5)*1.1);

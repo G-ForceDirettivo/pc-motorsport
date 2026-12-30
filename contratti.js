@@ -8,7 +8,7 @@ const DEBU={f1:{f2:6,f3:12,wec:3},f2:{f3:5},wec:{f2:3,f3:8}},SALK={f1:[.45,42,3]
 const PARTE={f1:{f2:.2,f3:.1,wec:.4},f2:{f3:.02},wec:{f2:.1,f3:.04}}; // da dove parte chi arriva da una serie minore
 function salPil(p){ const k=serieP(p),q=cl((p.ritmo-(DEBU[S.cat]&&DEBU[S.cat][k]||0)-fas()[0])/(fas()[1]-fas()[0]),0,1.15),[a0,b,e]=SALK[S.cat],a=PARTE[S.cat]&&PARTE[S.cat][k]||a0,v=(a+Math.pow(q,e)*b)*(1+resaP(p.id)*.3); return rz(k!==S.cat&&LIVK[k]<LIVK[S.cat]?Math.min(v,{f1:2.2,wec:.7,f2:.12,f3:1}[S.cat]*(1+Math.max(0,resaP(p.id))*.6)):v); }
 // indennizzo: vale la categoria in cui corre adesso, non quella di chi lo vuole
-const VALK={f3:[.02,.42],f2:[.08,2],f1:[.6,34],wec:[.12,3]};
+const VALK={f3:[.02,.42],f2:[.08,1.3],f1:[.6,34],wec:[.12,3]};
 function valPil(p){ const k=serieP(p),c=CAT[k].pil,q=cl((p.ritmo-c[0])/(c[1]-c[0]),0,1.15),[a,b]=VALK[k],f=resaP(p.id),t=p.eta<24&&p.pot?cl((p.pot-p.ritmo)/18,0,1)*cl(.55+f,0,1.4):0; return (a+Math.pow(q,2.2)*b)*cl(1+f*.5,.5,1.5)*(1+t*(k==='f1'?.5:1.1))*eta(p); }
 const eta=p=>p.ruolo?1:p.eta<24?1.2:p.eta>33?.55:1;
 const valM=p=>rz((p.ruolo?salM(p)*(S.cat==='f3'?.7:S.cat==='f2'?.9:1.6):valPil(p))*(.55+.25*Math.max(1,p.con)));
