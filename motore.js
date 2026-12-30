@@ -404,7 +404,7 @@ function fineAnno(lic){ const p=posSq(0),op=ordPil(),cam=op[0]; const premio=r1(
   svendi(); S.offP=[]; S.prop=[];
   S.bil={p,premio,ok,obb:S.obb,div}; S.io.punti=(S.io.punti||0)+(ok?2:1); if(S.fid<=0) lic=true;
   io.contr.anni=lic?0:io.contr.anni-1; io.scad=io.contr.anni<=0?1:0; S.lic=lic?1:0; if(lic) io.rep=cl(io.rep-8,3,100);
-  if(S.futuro){ S.off=[]; io.scad=0; } else { const mv=serveT(S.cat,T0()); S.off=genOfferte(io.scad?4:3,false,[T0().nome],Object.keys(CAT)).filter(o=>io.scad||simpT(o.cat,sqO(o))>=-2&&serveT(o.cat,sqO(o))>mv+1); if(io.scad&&!lic&&S.fid>=30){ const o=offerta(S.cat,T0(),false); o.sal=rs(Math.max(o.sal,io.contr.sal*(ok?1.15:.95))); S.off.unshift(conClau(o)); } }   FIA.chiudiAnno(); FIA.elezioni(); if(S.feP){ io.scad=0; S.off=[]; S.lic=0; } }
+  if(S.futuro){ S.off=[]; io.scad=0; } else { const mv=serveT(S.cat,T0()); S.off=genOfferte(io.scad?4:3,false,[T0().nome],Object.keys(CAT)).filter(o=>io.scad||simpT(o.cat,sqO(o))>=-2&&serveT(o.cat,sqO(o))>mv+1); if(io.scad&&!lic&&S.fid>=30){ const o=offerta(S.cat,T0(),false); o.sal=rs(Math.max(o.sal,io.contr.sal*(ok?1.15:.95))); S.off.unshift(conClau(o)); } }   STO.chiudi(); FIA.chiudiAnno(); FIA.elezioni(); if(S.feP){ io.scad=0; S.off=[]; S.lic=0; } }
 const DOM=[1.6,1.35,2.6,.3];
 function nuovoAnno(){
   GEN.fineAnno(); DEB.fine(); RIS.anno(); INJ.anno(); GOV.primaAnno(); REA.assegna(); REA.archivia(); S.rit0=ritiriFine(); chiudiContratti(); MER.anno(); ACC.anno();
