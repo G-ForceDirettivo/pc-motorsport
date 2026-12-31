@@ -17,7 +17,7 @@ const MET=(()=>{
  function box(r,x,pr1,s,extra){ const f=r.f; if(!bagK(x.k)&&r.w>.3) return f()<pr1(.12+s*.0072+extra)?{k:kBag(r),why:kBag(r)==='W'?'È un diluvio, montiamo le gomme da bagnato estremo.':'Piove abbastanza, montiamo le intermedie.'}:null;
   if(x.k==='I'&&r.w>.74) return f()<pr1(.12+s*.007)?{k:'W',why:'Troppa acqua per le intermedie: gomme da bagnato estremo.'}:null; if(x.k==='W'&&r.w<.62&&r.w>=.24) return f()<pr1(.08+s*.0065)?{k:'I',why:'L’acqua sta calando, passiamo alle intermedie.'}:null;
   if(bagK(x.k)&&r.w<.24) return f()<pr1(.1+s*.0068+extra)?{k:'slick',why:'Pista asciutta'}:null; return null; }
- const scivola=(r,x)=>!bagK(x.k)&&r.w>.35?1.9:x.k==='I'&&r.w>.78?1.5:1;
+ const scivola=(r,x)=>(!bagK(x.k)&&r.w>.35?1.9:x.k==='I'&&r.w>.78?1.5:1)*(bagK(x.k)?GOMM.bag():1);
  // --- bandiera rossa: troppa acqua, tutti fermi in corsia box ---
  function rossa(r,res,fz){ if(r.fd&&!fz) return; if(!fz&&(r.rs||r.sprint||r.qual||!r.piog||r.lap<r.m*2||r.L-r.lap<r.m*2||r.w<.84||cade(r)<.8||r.f()>1-Math.pow(.45,1/r.m))) return; const lap=r.lap,min=20+Math.floor(r.f()*45); r.rs={l:lap,min}; dico(r,'dir','Bandiera rossa: troppa acqua in pista. Tutti in corsia box.',1);
   if(lap/r.L>=.75&&r.f()<.6){ r.basta=1; dico(r,'dir','La pioggia non smette e la luce cala: la gara finisce qui. Oltre tre quarti di distanza, punti pieni.',1); return; }

@@ -52,7 +52,7 @@ const spLib=(liv,no)=>SPON.map((s,i)=>i).filter(i=>liv.includes(SPON[i].liv)&&!(
 const livSerie=()=>({f3:[1,2],f2:[1,2],f1:[2,3],wec:[2,3]})[S.cat];
 function livreaSp(t){ const n=t.nome.length*7+t.nome.charCodeAt(1); const l=SPON.length; t.liv=[n%l,(n*5+3)%l]; if(t.liv[0]===t.liv[1]) t.liv[1]=(t.liv[1]+1)%l; }
 const attrat=()=>.55+quota(S.cat,T0())*.5+S.io.rep*.0015;
-const valSp=(k,i)=>SPAZI.find(s=>s.k===k).v*FE*SPON[i].gen*(.82+SPON[i].liv*.07)*attrat();
+const valSp=(k,i)=>SPAZI.find(s=>s.k===k).v*FE*SPON[i].gen*(.82+SPON[i].liv*.07)*attrat()*TVD.pubb()*PAS.spo(S.cat);
 function sponsorSq(t){ if(t.spons) return; t.spons={}; const n=2+Math.round(quota(S.cat,t)*2+R()*.8),us=[],set=new Set(); const l=spLib(livSerie()).sort(()=>R()-.5); for(const s of ['post','hal','mus','ant','tit'].slice(0,n).concat(['pal','nas','pin'].slice(0,n-1))){ const i=l.find(x=>!us.includes(x)&&!set.has(SPON[x].set)); if(i==null) break; us.push(i); set.add(SPON[i].set); t.spons[s]={i,fisso:r2(valSp(s,i)*(.8+R()*.15)),bonus:'no',bq:0,anni:1+Math.floor(R()*2),um:60}; } }
 function mkSponsor(){ const us=Object.values(S.spons||{}).map(x=>x.i); S.spno=[]; const top=quota(S.cat,T0())>.6; let L=livSerie(); if((S.cat==='f2'||S.cat==='f3')&&top) L=L.concat(3); if((S.cat==='f1'||S.cat==='wec')&&!top) L=[1,2,3]; S.spm=spLib(L,us).sort(()=>R()-.5).slice(0,12); }
 const conflitto=(k,i)=>Object.entries(S.spons).find(([q,x])=>q!==k&&x.i!==i&&SPON[x.i].set===SPON[i].set);
