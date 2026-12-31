@@ -276,9 +276,10 @@ function giro(r){
     const u=x.mrt&&lap>=x.mrt?0:f(); if(u>=mec+inc&&u<mec+inc+dz){ const ks=dv0(x,'sos')>.2?'la sospensione ha ceduto':dv0(x,'rad')>.15?'motore surriscaldato':'troppi danni'; ritiraD(r,x,ks); if(dv0(x,'sos')>.2&&!r.sc&&rim>3&&f()<c.sc*.5){ r.sc=r.m+3; r.nsc++; } } else if(u<mec+inc){ x.out=lap; x.mot=u<mec?'guasto':'incidente'; const n=nomeX(x); dico(r,x.t===0?(u<mec?'pu':'ip'):'dir',x.t===0?(u<mec?x.sig+' si ferma, problema alla power unit.':x.sig+' è fuori, incidente.'):n+' si ritira: '+x.mot+'.',x.t===0);
       if(u>=mec){ x.cd=(x.cd||0)+.9; const y=old[i-1]&&x.tot-old[i-1].tot<1.1&&!old[i-1].out?old[i-1]:null,tocca=y&&f()<.55; if(tocca){ if(f()<.6){ const kd=pick(['gom','fon','pos','ala','sos'],f); danno(y,kd,kd==='gom'?1:.25+f()*.5); } dico(r,'dir',x.sig+' e '+y.sig+' si sono toccati.',0); } segna(r,{t:'botto',x:x.d,y:tocca?y.d:null}); }
       if(!r.sc&&rim>3&&f()<(u<mec?c.sc*.35:c.sc*1.15)*(r.wec?.6:1)){ r.sc=r.m+3; r.nsc++; } } });
-  if(r.sc&&!scPrima) dico(r,'dir','Safety car in pista.',1);
+  if(r.sc&&!scPrima&&!r.fd) dico(r,'dir','Safety car in pista.',1);
   vivi=old.filter(x=>!x.out);
   if(!r.sc) for(let i=1;i<vivi.length;i++){ const x=vivi[i],y=vivi[i-1]; if(x.tot-y.tot<.75&&f()<.1*((r.co||{}).urto||1)*(x.t*y.t===0&&!x.gt&&!y.gt?attrito(x.t||y.t)*STG.foga(x,y):1)*(1+r.w*1.6)*(1.7-x.duello/100)/L*(x.modo>0&&x.mg?1.6:1)*(lap===1?7*PAR.ri(x)*Math.sqrt(PAR.ri(y)):1)) urto(r,x,y,f,vivi[i+1]); }
+  if(r.fd&&r.sc&&!scPrima) DGA.ferma(r);
   seguiDanni(r,vivi);
   if(!r.sprint) imprevisti(r,vivi);
   // decisioni ai box: le prende il muretto di ciascuna squadra
@@ -333,9 +334,9 @@ function giro(r){
         ok=t<y.nuovo+.2&&f()<p; if(ok){ if(x.t===0&&!mate) { dico(r,'ip',x.sig+' passa '+y.sig+(k<=3&&!r.wec?' ed è '+k+'°!':'!'),0); x.nota='Sorpasso'; x.nt=2; x.sor=(x.sor||0)+1; } else if(k===1&&lap>1) dico(r,'dir',nomeX(x)+' passa in testa.',0); t=Math.min(t,y.nuovo-.15);} }
       if(ok) k--; else { t=Math.max(t,y.nuovo+.25+f()*.35); break; } }
     x.nuovo=t; res.splice(k,0,x); for(let j=k+1;j<res.length;j++) if(res[j].nuovo<res[j-1].nuovo+.2) res[j].nuovo=res[j-1].nuovo+.2+f()*.1; });
-  if(r.sc){ const gt=res.filter(x=>x.gt); gt.forEach(x=>res.splice(res.indexOf(x),1)); for(let i=1;i<res.length;i++){ const g=res[i].nuovo-res[i-1].nuovo; if(g>c.base*.8) continue; if(!res[i].pit&&!res[i-1].pit) res[i].nuovo=res[i-1].nuovo+Math.min(g,Math.max(.6,g*.68)); else res[i].nuovo=res[i-1].nuovo+Math.min(g,Math.max(.6,g*.75)); }
+  if(r.sc&&!r.vsc){ const gt=res.filter(x=>x.gt); gt.forEach(x=>res.splice(res.indexOf(x),1)); for(let i=1;i<res.length;i++){ const g=res[i].nuovo-res[i-1].nuovo; if(g>c.base*.8) continue; if(!res[i].pit&&!res[i-1].pit) res[i].nuovo=res[i-1].nuovo+Math.min(g,Math.max(.6,g*.68)); else res[i].nuovo=res[i-1].nuovo+Math.min(g,Math.max(.6,g*.75)); }
     gt.forEach(x=>{ x.nuovo=res[0].nuovo+x.gap+(x.pit?c.box*.5:0); res.push(x); }); res.sort((a,b)=>a.nuovo-b.nuovo);
-    if(scPrima) r.sc--; if(!r.sc) dico(r,'dir','La safety car rientra, si riparte.',1); }
+    if(scPrima) r.sc--; if(!r.sc) dico(r,'dir','La safety car rientra, si riparte.',1); } else if(r.sc){ if(scPrima) r.sc--; if(!r.sc){ r.vsc=0; dico(r,'dir','Fine della virtual safety car, si riparte.',1); } }
   if(r.swap&&f()<.2){ const [b,a]=r.swap.map(d=>res.find(x=>x.d===d)); const ia=res.indexOf(a),ib=res.indexOf(b); if(a&&b&&ib===ia+1){ const t=a.nuovo; a.nuovo=b.nuovo; b.nuovo=t; res[ia]=b; res[ib]=a; r.swap=null; } }
   res.forEach((x,i)=>{ x.tot=x.nuovo; x.gp=x.gap; x.gap=x.tot-res[0].tot; x.pos=i+1; });
   MET.rossa(r,res); STG.commissari(r); if((lap>=L||r.basta)&&res.some(x=>x.pen)){ res.forEach(x=>{ if(x.pen){ x.tot+=x.pen; x.nota='+'+x.pen+' s'; x.nt=99; } }); res.sort((a,b)=>a.tot-b.tot); const z=res[0].tot; res.forEach((x,i)=>{ x.gap=x.tot-z; x.pos=i+1; }); }
