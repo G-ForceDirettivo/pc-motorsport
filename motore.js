@@ -233,6 +233,8 @@ function nuovaGara(grid,dir,sprint){
 }
 const NG={S:'morbide',M:'medie',H:'dure',I:'intermedie',W:'da bagnato estremo'};
 function stops(r,x,p,lap){ let l=lap,o=[]; for(let i=1;i<p.s.length;i++){ l+=p.ln[i-1]; o.push({l:cl(Math.round(l+gau(r.f)*(100-x.st)/22),lap+1,r.L-r.m-1),k:p.s[i]}); } return o; }
+// un messaggio può aspettare che la cosa si veda davvero in pista: p sorpasso, s sosta, f bandiera
+function poi(r,q,da){ for(let i=da??r.msg.length-1;i<r.msg.length;i++) if(i>=0&&!r.msg[i].q) r.msg[i].q={...q,l:r.lap}; }
 function dico(r,chi,t,big){ r.msg.push({l:r.lap?gv(r,r.lap):0,chi,t:vari(t),big:big||0}); }
 const eff0=()=>({rel:0,map:0,str:0,pio:0,sc:0}), pilotiDi=d=>(S.drv[d].eq||[d]).map(q=>S.drv[q]);
 const giriTx=r=>{ const n=Math.max(1,Math.round(r.L*.16/r.m)); return n>1?n+' giri':'un giro'; };
@@ -318,8 +320,8 @@ function giro(r){
     const mp=MP[x.mp]; x.puro=x.b+deg+wet+bg+mp[0]-(p>0?.28:p<0?-.24:0); t=c.base+x.puro+gau(f)*.17*((r.co||{}).var||1)+((r.co||{}).h&&x.k==='H'?r.co.h:0)+(x.cal>lap?.25:0); if(x.gira){ t+=x.gira; x.gira=0; } if(lap===1) t+=5+(x.pos*.12)+gau(f)*.45+PAR.tempo(x,f);
     if(x.dn) t+=perdD(r,x)*(r.sc?0:1); if(r.sc) t=c.base*1.32; x.age+=r.sc?.35:(p>0?1.45:p<0?.68:1)*mp[1]*(x.dn?usuD(x):1);
     if(x.box){ const s=x.bx,b0=r.wec?52:2; let st=b0+(100-s)*(r.wec?.09:.017)+Math.abs(gau(f))*(r.wec?1.2:.18); const vic=!r.sc&&vivi.some(y=>y!==x&&!y.gt&&Math.abs(y.tot-x.tot)<2.6),ris=vic&&f()<.25+x.cz*.6; st+=(ris?-.2:.1)*(r.wec?4:1); const err=f()<(.02+(100-s)*.0013)*(ris?2.1:.55); if(err) st+=(1.5+f()*5)*(r.wec?2:1); let gar=0; if(x.dn){ if(x.dn.ala>.1) st+=r.wec?11:6.5; if(dv0(x,'rad')>.1&&!r.wec){ st+=1.6; x.dn.rad*=.45; if(x.t===0) dico(r,'mec','Tolti i detriti dalle prese d’aria di '+x.sig+': le temperature dovrebbero scendere.',1); } if(r.wec){ gar=[['sos',.3,170],['pos',.45,120],['fon',.5,150],['rad',.3,140]].reduce((a,[q,m,g])=>{ if(dv0(x,q)>m){ a+=g*(.5+dv0(x,q)*.7); x.dn[q]=.04; } return a; },0); if(gar) dico(r,x.t===0?'mec':'dir',x.t===0?x.sig+' in garage: servono circa '+Math.round(gar/60)+(gar<90?' minuto':' minuti')+' per ripararla.':nomeX(x)+' portata in garage per riparazioni.',x.t===0); } x.rip=lap; x.dn.ala=x.dn.gom=0; x.bn=0; } t+=gar; t+=(c.box+(r.wec?14:0))*(r.sc?.5:1)+st-b0+x.box.q; x.fu=0; if(x.eq){ x.pi=(x.pi+1)%3; x.b=passo(x.t,x.eq[x.pi],c)+x.rf; } x.pit=1; x.fm=lap; x.soste.push({l:lap,s:st,k:x.box.k,err,sc:!!r.sc,pp:x.pos});
-      if(x.t===0){ dico(r,'st',x.sig+' ai box. '+x.box.why,1); dico(r,'mec',(ris?'C’è un avversario vicino, rischiamo la sosta veloce. ':vic?'Avversario vicino, ma vado sul sicuro. ':'Nessuna fretta, sosta sicura. ')+(err?'Dado bloccato! ':'')+fmt(st)+' secondi per '+x.sig+'.',err?1:0); }
-      x.k=x.box.k; x.used.add(x.k); x.age=TRN.monta(r,x,x.k); x.box=null; x.nota='Sosta'; x.nt=2; }
+      if(x.t===0){ dico(r,'st',x.sig+' ai box. '+x.box.why,1); dico(r,'mec',(ris?'C’è un avversario vicino, rischiamo la sosta veloce. ':vic?'Avversario vicino, ma vado sul sicuro. ':'Nessuna fretta, sosta sicura. ')+(err?'Dado bloccato! ':'')+fmt(st)+' secondi per '+x.sig+'.',err?1:0); poi(r,{s:x.d}); }
+      x.kp=x.k; x.k=x.box.k; x.used.add(x.k); x.age=TRN.monta(r,x,x.k); x.box=null; x.nota='Sosta'; x.nt=2; }
     settori(r,x,t,x.pit); x.nuovo=x.tot+t; });
   // sorpassi, dall'alto in basso
   const res=[]; vivi.forEach(x=>{ let t=x.nuovo,k=res.length;
@@ -331,7 +333,7 @@ function giro(r){
         if(r.swap&&r.swap[0]===x.d&&r.swap[1]===y.d){ p=1; r.swap=null; }
         if(mate&&x.t===0&&r.gela) p=Math.min(p,.02);
         if(mate&&x.t===0&&r.dir.pil){ const fav=S.teams[0].drv[r.dir.pil-1]; p=x.d===fav?Math.max(p,.85):Math.min(p,.02); }
-        ok=t<y.nuovo+.2&&f()<p; if(ok){ if(x.t===0&&!mate) { dico(r,'ip',x.sig+' passa '+y.sig+(k<=3&&!r.wec?' ed è '+k+'°!':'!'),0); x.nota='Sorpasso'; x.nt=2; x.sor=(x.sor||0)+1; } else if(k===1&&lap>1) dico(r,'dir',nomeX(x)+' passa in testa.',0); t=Math.min(t,y.nuovo-.15);} }
+        ok=t<y.nuovo+.2&&f()<p; if(ok){ if(x.t===0&&!mate) { dico(r,'ip',x.sig+' passa '+y.sig+(k<=3&&!r.wec?' ed è '+k+'°!':'!'),0); poi(r,{p:[x.d,y.d]}); x.spd=y.d; x.spl=lap; x.nota='Sorpasso'; x.nt=2; x.sor=(x.sor||0)+1; } else if(k===1&&lap>1) { dico(r,'dir',nomeX(x)+' passa in testa.',0); poi(r,{p:[x.d,y.d]}); } t=Math.min(t,y.nuovo-.15);} }
       if(ok) k--; else { t=Math.max(t,y.nuovo+.25+f()*.35); break; } }
     x.nuovo=t; res.splice(k,0,x); for(let j=k+1;j<res.length;j++) if(res[j].nuovo<res[j-1].nuovo+.2) res[j].nuovo=res[j-1].nuovo+.2+f()*.1; });
   if(r.sc&&!r.vsc){ const gt=res.filter(x=>x.gt); gt.forEach(x=>res.splice(res.indexOf(x),1)); for(let i=1;i<res.length;i++){ const g=res[i].nuovo-res[i-1].nuovo; if(g>c.base*.8) continue; if(!res[i].pit&&!res[i-1].pit) res[i].nuovo=res[i-1].nuovo+Math.min(g,Math.max(.6,g*.68)); else res[i].nuovo=res[i-1].nuovo+Math.min(g,Math.max(.6,g*.75)); }
@@ -340,7 +342,7 @@ function giro(r){
   if(r.swap&&f()<.2){ const [b,a]=r.swap.map(d=>res.find(x=>x.d===d)); const ia=res.indexOf(a),ib=res.indexOf(b); if(a&&b&&ib===ia+1){ const t=a.nuovo; a.nuovo=b.nuovo; b.nuovo=t; res[ia]=b; res[ib]=a; r.swap=null; } }
   res.forEach((x,i)=>{ x.tot=x.nuovo; x.gp=x.gap; x.gap=x.tot-res[0].tot; x.pos=i+1; });
   MET.rossa(r,res); STG.commissari(r); if((lap>=L||r.basta)&&res.some(x=>x.pen)){ res.forEach(x=>{ if(x.pen){ x.tot+=x.pen; x.nota='+'+x.pen+' s'; x.nt=99; } }); res.sort((a,b)=>a.tot-b.tot); const z=res[0].tot; res.forEach((x,i)=>{ x.gap=x.tot-z; x.pos=i+1; }); }
-  if(lap>=L||r.basta){ r.fine=true; const m=res[0]; dico(r,'dir','Bandiera a scacchi: vince '+(r.wec&&!m.gt?S.teams[m.t].nome+' con la ':'')+nomeX(m)+'.',1); }
+  if(lap>=L||r.basta){ r.fine=true; const m=res[0]; dico(r,'dir','Bandiera a scacchi: vince '+(r.wec&&!m.gt?S.teams[m.t].nome+' con la ':'')+nomeX(m)+'.',1); poi(r,{f:1}); }
   PAR.dopo(r); GOV.tappa(r); radioP(r,scPrima,wP);
 }
 // posizione in pista di ogni auto, in giri percorsi dalla partenza. a = giri percorsi dal primo, q = parte già corsa del tratto
