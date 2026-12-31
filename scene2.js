@@ -1,7 +1,7 @@
 // Rilievi della pista, squadra ai box, podio.
 // Il terreno sale e scende con una funzione unica: la scheda grafica solleva tutto quello che si vede, la simulazione resta in piano.
 const RIL=(()=>{
- const A={Spa:19,'Monte Carlo':12,Spielberg:17,Austin:14,Interlagos:13,Suzuka:11,Imola:12,Hungaroring:10,'Montmeló':8,Zandvoort:8,Fuji:9,Madrid:8,Baku:5,'Le Mans':5,Silverstone:3,Monza:3,Melbourne:2.5,'Montréal':2.5,'Città del Messico':2,Shanghai:3,Lusail:2,Sakhir:6,Gedda:1.5,Miami:2,'Las Vegas':2,'Marina Bay':2,'Yas Marina':2.5};
+ const A={Stavelot:19,'Monte Carlo':12,Stiria:17,Austin:14,'San Paolo':13,Nagoya:11,Faenza:12,Budapest:10,'Barcellona':8,Haarlem:8,Gotemba:9,Madrid:8,Baku:5,'Alençon':5,Northampton:3,Brianza:3,Melbourne:2.5,'Montréal':2.5,'Città del Messico':2,Shanghai:3,Doha:2,Manama:6,Gedda:1.5,Miami:2,'Las Vegas':2,'Singapore':2,'Abu Dhabi':2.5};
  let a=0,p1=0,p2=0,x0=0,z0=0,ma=0; const U={hA:{value:new THREE.Vector4()},hS:{value:new THREE.Vector3()},hC:{value:0}},ss=(q,w,x)=>{ const t=Math.min(1,Math.max(0,(x-q)/(w-q))); return t*t*(3-2*t); };
  const h=(x,z)=>{ if(!a) return 0; const r=Math.hypot(x,z),d=((x-x0)**2+(z-z0)**2)/28900; return a*(.62*Math.sin(x*.0078+z*.0035+p1)+.38*Math.sin(z*.0115-x*.0042+p2))*(1-ss(800,1300,r))*(1-.8*Math.exp(-d))*(ma?1-ss(330,440,z):1); };
  const GL=`uniform vec4 hA; uniform vec3 hS; uniform float hC; float hhf(vec2 q){ float r=length(q); vec2 e=q-hS.xy; float m=hS.z>.5?1.-smoothstep(330.,440.,q.y):1.; return hA.x*(.62*sin(q.x*.0078+q.y*.0035+hA.y)+.38*sin(q.y*.0115-q.x*.0042+hA.z))*(1.-smoothstep(800.,1300.,r))*(1.-.8*exp(-dot(e,e)/28900.))*m; }`;

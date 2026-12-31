@@ -1,11 +1,11 @@
-// Le regole di ogni categoria e quello che succede fuori dalla pista: auto uguali in F3 e F2, ore di galleria e tetto di spesa in F1,
+// Le regole di ogni categoria e quello che succede fuori dalla pista: auto uguali in S3 e S2, ore di galleria e tetto di spesa in S1,
 // auto omologata nel mondiale endurance, sedili finanziati, riunione dopo la gara, squadre che chiudono e arrivano, piloti che hai lasciato andare.
 const GOV=(()=>{
  const spec=(k=S.cat)=>k==='f2'||k==='f3',f1=()=>S.cat==='f1',we=()=>S.cat==='wec',hs=s=>{ let h=7; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; },ora=()=>S.stag*100+S.round;
  const news=(t,x)=>{ S.mon=[{t,x,g:S.round,a:S.anno},...(S.mon||[])]; },pl=(n,a,b)=>n+' '+(n===1?a:b),n1=v=>v.toLocaleString('it-IT',{maximumFractionDigits:1});
  function G(){ const q=S.gv=S.gv||{}; if(q.sq!==T0().nome){ q.sq=T0().nome; q.pen=null; q.aud=null; q.pro=0; q.a=0; q.rev=0; } if(q.a!==S.stag){ q.a=S.stag; q.rev=0; q.extra=0; q.per=-1; q.pos=S.prevPos||atteso(0); q.quo=q.quo==null?.5:q.quo; q.pro=q.pro||0; } return q; }
 
- // ---------- F3 e F2: la stessa auto per tutti ----------
+ // ---------- S3 e S2: la stessa auto per tutti ----------
  const MX=79,MN=70,LAV=[{n:'Analisi dei dati',c:1.2,g:1,v:.55},{n:'Turni al simulatore',c:3,g:2,v:1.25},{n:'Prove al banco',c:5.4,g:3,v:2.1}],NOA=['Ali e altezze','Motore','Sospensioni e gomme','Cura del montaggio'];
  const lavoro=z=>({n:LAV[z].n,c:r2(LAV[z].c*C().eur),g:LAV[z].g});
  const resa=(a,z)=>{ const e=eff(staff(a===0?'dt':a===3?'mec':'ip')),m=LAV[z].v*(.45+e/125)*(1+.05*liv('gal'))*(a===3?1.7:1)*cl(((a===3?90:MX)-T0().auto[a])/6,.08,1); return [m*.7,m*1.25]; };
@@ -25,7 +25,7 @@ const GOV=(()=>{
  function usaOre(){ if(!f1()) return; const q=tun(),rim=Math.max(1,fineP()-S.round),u=q.ore/rim,dom=u*q.quo,og=u-dom; q.ore=Math.max(0,q.ore-u); q.pro=(q.pro||0)+dom; const e=.6+eff(staff('dt'))/200; for(const a of [0,2]) T0().auto[a]=cl(T0().auto[a]+og*.013*e*cl(1-Math.max(0,T0().auto[a]-73)/27,.12,1),0,97); if(STG.vicino()) STG.reg().pre=cl(STG.reg().pre+dom*.07,0,100); }
  const doma=()=>f1()?(G().pro||0)*.013*(.6+eff(staff('dt'))/200)*(1+.05*liv('gal')):0;
 
- // ---------- WEC: auto omologata, cinque jolly in cinque anni, bilanciamento delle prestazioni ----------
+ // ---------- Endurance: auto omologata, cinque jolly in cinque anni, bilanciamento delle prestazioni ----------
  // come nel regolamento vero: cinque jolly fino al 2027, due per il 2028 e il 2029, poi cinque ogni nuovo ciclo
  function jol(){ const q=G(),a=S.anno,c=2030+5*Math.floor((a-2030)/5),P=a<=2027?[2021,2027,5]:a<=2029?[2028,2029,2]:[c,c+4,5]; if(!q.jol||q.jol.sq!==T0().nome||q.jol.da!==P[0]){ const v=q.jol&&q.jol.sq===T0().nome?q.jol:null; q.jol={sq:T0().nome,da:P[0],al:P[1],mx:P[2],u:a<=2027?Math.min(4,v?v.u:1+hs(T0().nome)%3):0}; } return q.jol; }
  const jolR=()=>jol().mx-jol().u;
@@ -47,7 +47,7 @@ const GOV=(()=>{
  function rispC(i){ const c=conto(); if(!c) return ''; G().cont.st=2; if(i===0) return pena(c.e); usa('aff'); if(R()<probAb('aff')){ const m=pena(c.e,.5); news('Accolto il ricorso di '+T0().nome,'I revisori avevano contato due volte alcune spese. La sanzione è dimezzata.'); return 'Ricorso accolto. '+m; } const m=pena(c.e,1.4); news('Respinto il ricorso di '+T0().nome,'La Federazione conferma tutto e aggiunge le spese del procedimento.'); return 'Ricorso respinto. '+m; }
  function verdetto(){ const q=G(),c=q.cont; if(!c||!f1()) return; if(c.st===1&&S.round>c.g+2) news('Accordo firmato con la Federazione',rispC(0)+'.'); if(c.st!==0||S.anno!==c.a+1||S.round!==quandoC()) return; c.st=2; const off=c.off&&sqN(c.off); if(off&&off!==T0()){ off.auto[0]=cl(off.auto[0]-1.3,45,97); news('Tetto di spesa: multa a '+c.off,'I revisori hanno trovato spese non dichiarate nella stagione '+c.a+'. '+c.off+' paga una multa e perde il dieci per cento delle ore di galleria.'); } if(c.sq!==T0().nome) return; const e=esito(c); if(e.t==='ok'){ news('Tetto di spesa '+c.a+': siamo in regola','I revisori hanno chiuso il controllo sui nostri conti: '+fmt(r1(c.sp+c.add))+' M€ su '+c.cap+'. Nessun rilievo.'); S.fid=cl(S.fid+1,0,100); return; } c.st=1; c.g=S.round; }
 
- // ---------- F3 e F2: il sedile si paga ----------
+ // ---------- S3 e S2: il sedile si paga ----------
  const fasciaD={f3:2.6,f2:3.8};
  function quotaP(p){ const k=S.cat; if(!p.dt||p.dt.k!==k){ const h=hs(p.id+'q'+k)%100,q=cl(qPil(p),0,1); p.dt={k,v:p.viv||h<30?0:r1(fasciaD[k]*(.28+(h-30)/70*.95)*(1.3-.8*q))}; } return p.dt.v; }
  function mecenate(id){ const p=S.drv[id]; if(!p||!spec()||quotaP(p)>0||!pilMiei().includes(id)) return ''; if(p.dt.no===S.stag) return 'Quest’anno hanno già detto tutti di no'; if(S.giorni<1) return 'Hai finito le giornate'; S.giorni--; usa('aff'); if(R()<probAb('aff')){ p.dt.v=r1(fasciaD[S.cat]*(.32+R()*.25)); ricorda(p,'Hai trovato chi crede in me',8); p.mor=cl(p.mor+8,0,100); return 'Trovato: un imprenditore della sua città mette '+fmt(p.dt.v)+' M€ l’anno'; } p.dt.no=S.stag; return 'Tante strette di mano, nessuna firma'; }
@@ -88,10 +88,10 @@ const GOV=(()=>{
  const giroSecco=()=>bv('qual')*.05;
 
  // ---------- squadre che chiudono, squadre che arrivano ----------
- const NUO={f1:[['Tramontana F1','ESP','#0b7285','#ffd8a8'],['Granite Racing','USA','#495057','#ff922b'],['Corvara Automobili','ITA','#5c0f8b','#e9ecef'],['Zephyr Grand Prix','GRE','#3bc9db','#134e5e'],['Ostmark Racing','AUT','#e8590c','#f8f9fa'],['Savanna GP','RSA','#5c940d','#ffe066']],
+ const NUO={f1:[['Tramontana Racing','ESP','#0b7285','#ffd8a8'],['Granite Racing','USA','#495057','#ff922b'],['Corvara Automobili','ITA','#5c0f8b','#e9ecef'],['Zephyr Grand Prix','GRE','#3bc9db','#134e5e'],['Ostmark Racing','AUT','#e8590c','#f8f9fa'],['Savanna GP','RSA','#5c940d','#ffe066']],
   f2:[['Lanterna Corse','ITA','#d6336c','#ffffff'],['Polder Racing','NED','#e8590c','#74c0fc'],['Cascade Motorsport','CAN','#0b7285','#ffffff'],['Sierra Norte','ESP','#a61e4d','#ffd43b'],['Brughiera Team','ITA','#5c940d','#ffffff'],['Kaiserberg','GER','#343a40','#ffd43b'],['Coral Bay','AUS','#ff6b6b','#1b1d22']],
   f3:[['Scirocco Junior','ITA','#e67700','#ffffff'],['Birchwood','GBR','#2b8a3e','#ffffff'],['Hanami Racing','JPN','#f783ac','#1b1d22'],['Atlas Junior','MAR','#c92a2a','#2b8a3e'],['Glacier Young','SUI','#4dabf7','#ffffff'],['Maestrale Kart','ITA','#1864ab','#ffe066'],['Vistula Team','POL','#e03131','#ffffff']],
-  wec:[['Tirreno Endurance','ITA','#1864ab','#ffd43b'],['Redstone Le Mans','USA','#a61e4d','#ffffff'],['Hanse Prototypen','GER','#0ca678','#1b1d22'],['Ardennes Sport','BEL','#e03131','#ffd43b'],['Akagi Works','JPN','#c92a2a','#f8f9fa']]};
+  wec:[['Tirreno Endurance','ITA','#1864ab','#ffd43b'],['Redstone Alençon','USA','#a61e4d','#ffffff'],['Hanse Prototypen','GER','#0ca678','#1b1d22'],['Ardennes Sport','BEL','#e03131','#ffd43b'],['Akagi Works','JPN','#c92a2a','#f8f9fa']]};
  const PROB={f1:.15,f2:.4,f3:.45,wec:.32},morte=()=>S.morte||(S.morte={});
  function piano1(){ const q=S.fal; if(q&&q.a===S.stag) return q; const l={},us=new Set(Object.keys(CAT).flatMap(k=>mondo(k).map(t=>t.nome)).concat(Object.keys(morte()))); for(const k of Object.keys(CAT)){ if(R()>=PROB[k]) continue; const lib=NUO[k].filter(n=>!us.has(n[0])); if(!lib.length) continue; const c=mondo(k).filter(t=>t!==T0()&&!(k==='f1'&&REA.FO&&Object.values(REA.FO).some(f=>f[1]===t.nome))&&(!S.futuro||S.futuro.sq!==t.nome)).sort((a,b)=>quota(k,a)-quota(k,b)).slice(0,Math.ceil(mondo(k).length*.6)); if(!c.length) continue; const t=k==='f1'&&S.cat==='f1'?c.slice().sort((a,b)=>REA.pro(a).sol-REA.pro(b).sol)[0]:pick(c); l[k]={via:t.nome,nu:pick(lib)[0],q:.45+R()*.3,st:0}; } return S.fal={a:S.stag,l}; }
  const MOT=['I costi sono cresciuti più degli sponsor.','Il proprietario ha deciso di fermarsi dopo mesi di trattative.','Lo sponsor principale non ha rinnovato e nessuno ha preso il suo posto.'];

@@ -1,4 +1,4 @@
-// Scuderie di Formula 1: forma della vettura, livrea dipinta sulla carrozzeria, storia e carattere. Tutto inventato.
+// Scuderie di Serie Uno: forma della vettura, livrea dipinta sulla carrozzeria, storia e carattere. Tutto inventato.
 const SCU=(()=>{
  const li=c=>new THREE.Color(c).convertSRGBToLinear();
  // forma: nw nz ny nh muso · pan pance · aw ah ay ae presa d'aria · cw cy cofano · pin pinna · pa pp paratie · ou ala anteriore · fer sfoghi · can canale
@@ -6,7 +6,7 @@ const SCU=(()=>{
  const D={
  'Scuderia Meridiana':{f:{nw:1.05,ny:.02,pan:'scivolo',aw:1,ah:1,pin:'larga',pa:'tonda',pp:'onda',ou:.10},cer:'#ffd400',l:[0,'#1c3fd6','#ffd400','#ffffff',[.24,.05,1],0,{tit:'A',hal:'B',pin:'B',mus:'A',nas:'A',sop:'A'}],
   sede:'Lecce, Italia',nata:1998,tit:0,car:'La piccola testarda',tif:'Pochi ma rumorosi: tamburi, trombe e bandiere cucite in casa.',riv:'Norrland',
-  sto:'Nata nell’officina di due fratelli che preparavano auto da rally. È salita in Formula 1 con metà del personale degli altri e non ha mai chiuso un anno in rosso.'},
+  sto:'Nata nell’officina di due fratelli che preparavano auto da rally. È salita in Serie Uno con metà del personale degli altri e non ha mai chiuso un anno in rosso.'},
  'Falkenberg':{f:{nw:.86,nh:.9,pan:'scavate',aw:.92,ah:.94,pin:'tesa',pa:'taglio',pp:'quadra',ou:.16,fer:7},cer:'#c8692f',l:[1,'#aab0ba','#2b2f37','#d0702f',[.42,.85,.25],.3,{tit:'A',hal:'A',pin:'B',mus:'A',nas:'A',sop:'A'}],
   sede:'Kassel, Germania',nata:1954,tit:9,car:'La macchina perfetta',tif:'Esigenti. Un secondo posto si commenta in silenzio.',riv:'Aurelia Corse',
   sto:'Fabbrica di turbine diventata scuderia. Ha vinto in quattro decenni diversi, cambiando tutto ogni volta tranne il metodo. Qui nessuno è indispensabile.'},
@@ -39,12 +39,12 @@ const SCU=(()=>{
   sto:'Metà cooperativa, metà squadra corse: duemila soci hanno pagato la prima vettura. Parte da dietro, dove l’aurora si vede meglio.'}};
  // squadre che possono arrivare negli anni: riprendono una carrozzeria e un disegno, con colori e storia propri
  const nuovaD=(n,da,A,B,C,f,o)=>{ const b=D[da]; D[n]={f:{...b.f,...f},cer:B,l:[b.l[0],A,B,C,b.l[4],b.l[5],b.l[6]],tit:0,nuova:1,...o}; };
- nuovaD('Tramontana F1','Vanterra','#0b7285','#ffd8a8','#f8f9fa',{nw:1.02,ah:1.06,pin:'normale'},{sede:'Girona, Spagna',car:'Il vento nuovo',tif:'Chi li seguiva già nelle formule minori.',riv:'Vanterra',sto:'Nasce da un gruppo di ingegneri rimasti senza squadra. Hanno comprato i macchinari a un’asta e lavorano in un vecchio cotonificio.'});
- nuovaD('Granite Racing','Blackwood','#495057','#ff922b','#f1f3f5',{nw:.98,pan:'scavate',pa:'normale'},{sede:'Concord, Stati Uniti',car:'Tanta forza, poca esperienza',tif:'Arrivano in pullman, tutti insieme.',riv:'Blackwood',sto:'Viene dalle corse americane, dove ha vinto tutto. In Formula 1 ricomincia dall’ultima fila.'});
+ nuovaD('Tramontana Racing','Vanterra','#0b7285','#ffd8a8','#f8f9fa',{nw:1.02,ah:1.06,pin:'normale'},{sede:'Girona, Spagna',car:'Il vento nuovo',tif:'Chi li seguiva già nelle formule minori.',riv:'Vanterra',sto:'Nasce da un gruppo di ingegneri rimasti senza squadra. Hanno comprato i macchinari a un’asta e lavorano in un vecchio cotonificio.'});
+ nuovaD('Granite Racing','Blackwood','#495057','#ff922b','#f1f3f5',{nw:.98,pan:'scavate',pa:'normale'},{sede:'Concord, Stati Uniti',car:'Tanta forza, poca esperienza',tif:'Arrivano in pullman, tutti insieme.',riv:'Blackwood',sto:'Viene dalle corse americane, dove ha vinto tutto. In Serie Uno ricomincia dall’ultima fila.'});
  nuovaD('Corvara Automobili','Aurelia Corse','#5c0f8b','#e9ecef','#ffd43b',{nw:.96,pan:'strette',pin:'tesa'},{sede:'Bolzano, Italia',car:'La casa di montagna',tif:'Silenziosi fino alla bandiera, poi campanacci.',riv:'Aurelia Corse',sto:'Costruisce poche auto sportive all’anno, tutte a mano. Il figlio del fondatore ha convinto la famiglia a provarci.'});
  nuovaD('Zephyr Grand Prix','Lumière Sport','#dff6fb','#1098ad','#1b1d22',{nw:1.06,pan:'alte',ae:3},{sede:'Salonicco, Grecia',car:'La leggera',tif:'Giovani, quasi tutti alla prima gara.',riv:'Lumière Sport',sto:'Armatori innamorati dell’aerodinamica. La prima auto è stata disegnata in un ufficio sopra al porto.'});
  nuovaD('Ostmark Racing','Falkenberg','#e8590c','#23262d','#f8f9fa',{nw:1.04,pin:'larga',pp:'onda'},{sede:'Linz, Austria',car:'La pratica',tif:'Operai della fabbrica, con il giubbotto da lavoro.',riv:'Helvetia Rennsport',sto:'Fornitrice di metà del paddock per vent’anni. A un certo punto ha smesso di vendere pezzi e ha costruito l’auto intera.'});
- nuovaD('Savanna GP','Norrland','#33510d','#ffe066','#ff922b',{nw:1.0,ny:0,pan:'tonde'},{sede:'Città del Capo, Sudafrica',car:'Quella che viene da lontano',tif:'Un continente che aspettava la sua squadra.',riv:'Norrland',sto:'La prima squadra africana da mezzo secolo. Base in Sudafrica, un reparto corse in affitto vicino a Silverstone.'});
+ nuovaD('Savanna GP','Norrland','#33510d','#ffe066','#ff922b',{nw:1.0,ny:0,pan:'tonde'},{sede:'Città del Capo, Sudafrica',car:'Quella che viene da lontano',tif:'Un continente che aspettava la sua squadra.',riv:'Norrland',sto:'La prima squadra africana da mezzo secolo. Base in Sudafrica, un reparto corse in affitto vicino a Northampton.'});
  Object.entries(D).forEach(([n,d],i)=>{ d.f.id='q'+i; d.i=i; });
  const GL=`uniform vec3 lA,lB,lC; uniform vec4 lF; uniform vec2 lV; uniform int lT; float piU=0.;
  float hS(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.y); } float nS(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hS(i),hS(i+vec2(1.,0.)),f.x),mix(hS(i+vec2(0.,1.)),hS(i+1.),f.x),f.y); }

@@ -1,11 +1,11 @@
-// Il vivaio: osservatori, ragazzi dal kart alla F2, crescita, famiglie, tutor, promozioni e addii.
+// Il vivaio: osservatori, ragazzi dal kart alla Serie Due, crescita, famiglie, tutor, promozioni e addii.
 const VST={vel:'Velocità',due:'Duello',gom:'Gomme',bag:'Bagnato',tes:'Testa'};
-const VCA={kart:{n:'Kart',liv:42,eta:14,c:.1},f4:{n:'Formula 4',liv:53,eta:15,c:.3},f3:{n:'Formula 3',liv:63,eta:16,c:.7},f2:{n:'Formula 2',liv:72,eta:17,c:1.4}},VORD=['kart','f4','f3','f2'];
+const VCA={kart:{n:'Kart',liv:42,eta:14,c:.1},f4:{n:'Serie Quattro',liv:53,eta:15,c:.3},f3:{n:'Serie Tre',liv:63,eta:16,c:.7},f2:{n:'Serie Due',liv:72,eta:17,c:1.4}},VORD=['kart','f4','f3','f2'];
 const VCAR={timido:['Timido','Timida','Ha bisogno di fiducia, sotto pressione si chiude'],spavaldo:['Spavaldo','Spavalda','Attacca sempre, a volte troppo'],studioso:['Studioso','Studiosa','Guarda i dati fino a notte'],ribelle:['Ribelle','Ribelle','Fa di testa sua, ma ha talento da vendere']};
 const VFAM={scuola:'La famiglia tiene molto alla scuola',padre:'Il padre vuole dire la sua su tutto',manager:'Ha già un manager al seguito',umile:'La famiglia ha fatto sacrifici per farlo correre'};
 const VZO={eu:['Europa del sud',['ITA','ESP','FRA'],'Tanti kart, livello alto e concorrenza'],no:['Europa del nord',['GBR','SWE','FIN','DEN','GER','NED'],'Ragazzi solidi, bravi sul bagnato'],am:['Americhe',['BRA','ARG','USA','CAN'],'Talento puro, ancora da sgrezzare'],as:['Asia e Oceania',['JPN','AUS'],'Precisi e studiosi, costano meno']};
-const VLOC={kart:['Lonato','Genk','Zuera','Portimão kart','Wackersdorf','Sarno','Le Mans kart','Kristianstad'],f4:['Imola','Vallelunga','Misano','Le Castellet','Mugello','Barcellona','Hockenheim','Zandvoort']};
-const VT0={kart:[['Kart Club Aurora',2],['Team Falchetto',1],['Scuola Kart Pineta',0]],f4:[['Prisma F4',2],['Vela Corse',1],['Officina Nove',0]]};
+const VLOC={kart:['Lonato','Genk','Zuera','Algarve kart','Wackersdorf','Sarno','Alençon kart','Kristianstad'],f4:['Faenza','Campagnano','Misano','Tolone','Scarperia','Barcellona','Heidelberg','Haarlem']};
+const VT0={kart:[['Kart Club Aurora',2],['Team Falchetto',1],['Scuola Kart Pineta',0]],f4:[['Prisma Giovani',2],['Vela Corse',1],['Officina Nove',0]]};
 const FOR=['Una squadra piccola: poca pressione, impara con calma','Una squadra di metà classifica','Una squadra forte: può vincere, ma deve farlo'];
 const viv0=()=>S.viv||(S.viv={r:[],no:[],oss:null,ra:[],ev:null,ex:[],st:[]});
 const ragazzo=id=>viv0().r.find(r=>r.id===+id);
@@ -53,7 +53,7 @@ const prezzoV=r=>rs(Math.max(.03,(ritV(r)-44)*.012+Math.pow(Math.max(0,medV(r)-6
 function vendiV(id){ const V=viv0(),r=ragazzo(id); if(!r) return ''; const p=prezzoV(r),l=S.teams.slice(1),t=pick(l); S.soldi=r2(S.soldi+p); V.r=V.r.filter(x=>x!==r); V.ex.push({...r,ran:r.mor<48?1:0,via:S.anno}); V.st.unshift({a:S.anno,n:r.nome,t:'Venduto a '+t.nome+' per '+fmt(p)+' M€'}); return r.nome+' passa a '+t.nome+' per '+fmt(p)+' M€'; }
 function lasciaV(id){ const V=viv0(),r=ragazzo(id); if(!r) return ''; V.r=V.r.filter(x=>x!==r); V.ex.push({...r,ran:1,via:S.anno}); V.st.unshift({a:S.anno,n:r.nome,t:'Lasciato andare'}); return r.nome+' lascia il vivaio. Non l’ha presa bene'; }
 // --- dopo ogni gara: corrono anche loro ---
-function vivTurno(){ const V=viv0(),k=24/NR(),rac=[]; V.r.forEach(r=>{ const c=VCA[r.cat],l=ritV(r),f=r.sq[1]-1; let pf=(l-c.liv)*.9+f*3.4+(r.mor-60)*.05-Math.max(0,r.sta-60)*.1+gau(R)*6; const out=r.blo>0?0:R()<(r.car==='spavaldo'?.09:.05),p=out?0:Math.round(cl(10.5-pf*.75,1,20)),pt=p?[25,18,15,12,10,8,6,4,2,1][p-1]||0:0,at=cl(10.5-(l-c.liv)*.67-f*2.5,1,20),luogo=VLOC[r.cat]?VLOC[r.cat][(S.round+r.id)%VLOC[r.cat].length]:(CAT[r.cat].cal||['Monza'])[S.round%(CAT[r.cat].cal||['x']).length];
+function vivTurno(){ const V=viv0(),k=24/NR(),rac=[]; V.r.forEach(r=>{ const c=VCA[r.cat],l=ritV(r),f=r.sq[1]-1; let pf=(l-c.liv)*.9+f*3.4+(r.mor-60)*.05-Math.max(0,r.sta-60)*.1+gau(R)*6; const out=r.blo>0?0:R()<(r.car==='spavaldo'?.09:.05),p=out?0:Math.round(cl(10.5-pf*.75,1,20)),pt=p?[25,18,15,12,10,8,6,4,2,1][p-1]||0:0,at=cl(10.5-(l-c.liv)*.67-f*2.5,1,20),luogo=VLOC[r.cat]?VLOC[r.cat][(S.round+r.id)%VLOC[r.cat].length]:(CAT[r.cat].cal||['Brianza'])[S.round%(CAT[r.cat].cal||['x']).length];
   r.sg.g++; r.sg.pt+=pt; if(p===1) r.sg.v++; if(p&&p<=3) r.sg.pd++; if(p===1&&!r.vin){ r.vin=1; r.sto.unshift({a:S.anno,t:'Prima vittoria in '+c.n+', a '+luogo}); }
   r.mor=cl(r.mor+(out?-3:p<at-2?4:p>at+3?-3:.5)*(r.car==='timido'?1.4:1)+(r.tut?.8:0),0,100);
   // crescita: scarto dal massimo, allenamento, livello della serie, stanchezza

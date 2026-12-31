@@ -4,8 +4,8 @@ let S = null;
 let CAL=CIRC,CAP=215,GEST=4.3,FE=1; const C=()=>CAT[S.cat], NR=()=>CAL.length, NT=()=>S.teams.length;
 const trovaP=l=>CIRC.find(c=>c.luogo===l)||Object.keys(PISTE).map(k=>mkP(PISTE[k])).find(c=>c.luogo===l);
 // dal 2027 le Sprint salgono a dieci
-const SPR27=['Sakhir','Melbourne','Suzuka','Montréal','Monte Carlo','Silverstone','Monza','Interlagos','Lusail','Yas Marina'];
-function calendario(k){ const c=CAT[k]; const A=typeof ANN!=='undefined'&&S?ANN:null; if(!c.cal) return S&&S.anno>2026?CIRC.map(p=>{ const l=A?A.ora(p.luogo):p.luogo,q=l===p.luogo?p:trovaP(l); return {...q,sprint:(A?A.sprint(p.luogo):SPR27.includes(p.luogo))?1:0}; }):CIRC; return c.cal.map(l0=>{ const l=A?(c.wec?A.oraW(l0):A.ora(l0)):l0,p={...trovaP(l)}; if(c.wec){ const o=ORE[l]||[6,12,5,1]; Object.assign(p,{giri:60,ore:o[0],via:o[1],soste:o[2],pm:o[3],sprint:0}); if(p.base>110) p.base=110; if(l==='Le Mans') p.extra=95; } else { p.giri=Math.round(p.giri*c.gk); p.base=Math.round(p.base*c.lap*10)/10; p.sprint=1; } return p; }); }
+const SPR27=['Manama','Melbourne','Nagoya','Montréal','Monte Carlo','Northampton','Brianza','San Paolo','Doha','Abu Dhabi'];
+function calendario(k){ const c=CAT[k]; const A=typeof ANN!=='undefined'&&S?ANN:null; if(!c.cal) return S&&S.anno>2026?CIRC.map(p=>{ const l=A?A.ora(p.luogo):p.luogo,q=l===p.luogo?p:trovaP(l); return {...q,sprint:(A?A.sprint(p.luogo):SPR27.includes(p.luogo))?1:0}; }):CIRC; return c.cal.map(l0=>{ const l=A?(c.wec?A.oraW(l0):A.ora(l0)):l0,p={...trovaP(l)}; if(c.wec){ const o=ORE[l]||[6,12,5,1]; Object.assign(p,{giri:60,ore:o[0],via:o[1],soste:o[2],pm:o[3],sprint:0}); if(p.base>110) p.base=110; if(l==='Alençon') p.extra=95; } else { p.giri=Math.round(p.giri*c.gk); p.base=Math.round(p.base*c.lap*10)/10; p.sprint=1; } return p; }); }
 function imposta(){ const c=C(); CAL=calendario(S.cat); CAP=Math.round(c.cap*(S.cat==='f1'&&S.nor?1+S.nor.tetto*.1:1)); FE=c.eur*24/CAL.length; GEST=r2((S.cat==='f1'?3.68:4.3)*FE); AREE.splice(0,4,...c.aree); PUNTI.splice(0,99,...c.punti); PUNTI_SP.splice(0,99,...c.sp); if(typeof GOV!=='undefined') GOV.nomi(); }
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)), r1=v=>Math.round(v*10)/10, r2=v=>Math.round(v*100)/100, rs=v=>Math.max(.1,r1(v));
 // nelle categorie minori gli stipendi sono piccoli: si tratta di diecimila euro alla volta, non di centomila
@@ -145,7 +145,7 @@ function colloquio(k){ if(S.giorni<1) return 'Hai finito le giornate'; S.giorni-
 // tetto di spesa: gestione corrente prevista fino a fine anno + stipendi tecnici + sviluppo
 const salTec=()=>RK.reduce((a,k)=>a+staff(k).sal,0)+GEN.salVi();
 const capPrev=()=>S.cap+(NR()-S.round)*(GEST+PEZ.diff()+REA.costoF()+salTec()/NR());
-const capLibero=()=>S.cat==='f1'?Math.max(0,CAP-capPrev()):Infinity; // il tetto di spesa esiste solo in Formula 1
+const capLibero=()=>S.cat==='f1'?Math.max(0,CAP-capPrev()):Infinity; // il tetto di spesa esiste solo in Serie Uno
 const slotProg=()=>liv('off')>=3?3:2;
 const atr=()=>S.cat==='f1'?1:.78+.045*posSq(0); // più sei indietro, più galleria del vento: come nel regolamento vero
 function guadagno(area,z){ if(GOV.spec()) return GOV.resa(area,z); const k=area===1?'pu':'dt', e=eff(staff(k));
@@ -422,5 +422,8 @@ function nuovoAnno(){
   RK.forEach(k=>{ staff(k).sta=10; staff(k).eta++; });
   PEZ.omoAnno(); S.anno++; VOT.anno(); PEZ.nuovoAnno(); ANN.anno(); imposta(); S.stag++; S.round=0; S.cap=0; S.pre=[]; S.persi={}; S.vend={}; RK.forEach(k=>staff(k).chR=0); pilMiei().forEach(d=>S.drv[d].chR=0); S.scad=[]; S.bil=null; S.inverno=false; S.storia=[]; S.off=[]; if(S.futuro){ const o=S.futuro; S.futuro=null; passa(o); } else { S.io.car.push({anno:S.anno,cat:S.cat,sq:T0().nome,da:0}); S.obb=cl(obbPer(atteso(0))+(S.io.contr.soft||0),1,NT()-1); S.fid=Math.max(S.fid,40); mkMercato(); } S.lic=0; STG.cambioRegole(); REA.annoF(); REA.annoP(); GOV.dopoAnno(); GEN.nuovoAnno(); RIT.anno(); SAT.anno(); nuovoTurno(); pensaTutti(); vivAnno(); STG.chiedono(); SCO.anno(); FIA.anno();
 }
-function aggiorna(s){ const v=S; S=s; GOV.adatta(); imposta(); if(s.round&&s.io) PAN.avanza(1); S=v; return s; }
+// dalla versione 45 categorie, piste e gare hanno nomi nostri: le carriere vecchie si aggiornano da sole
+const NOMI45={"Suzuka": "Nagoya", "Sakhir": "Manama", "Interlagos": "San Paolo", "Silverstone": "Northampton", "Spa": "Stavelot", "Spielberg": "Stiria", "Hungaroring": "Budapest", "Zandvoort": "Haarlem", "Monza": "Brianza", "Imola": "Faenza", "Montmeló": "Barcellona", "Marina Bay": "Singapore", "Yas Marina": "Abu Dhabi", "Lusail": "Doha", "Le Mans": "Alençon", "Fuji": "Gotemba", "Portimão": "Algarve", "Nürburgring": "Coblenza", "Sepang": "Kuala Lumpur", "Kyalami": "Johannesburg"};
+function nomi45(s){ if(!s||s.nm45) return s; let j=JSON.stringify(s); const k=Object.keys(NOMI45).sort((a,b)=>b.length-a.length).join('|'); j=j.replace(new RegExp('(^|[^\\p{L}\\p{N}])('+k+')(?![\\p{L}\\p{N}])','gu'),(_,a,b)=>a+NOMI45[b]).replace(/Tramontana F1/g,'Tramontana Racing').replace(/Prisma F4/g,'Prisma Giovani').replace(/Formula 1/g,'Serie Uno').replace(/Formula 2/g,'Serie Due').replace(/Formula 3/g,'Serie Tre').replace(/Formula 4/g,'Serie Quattro').replace(/\bGP (?=[A-ZÀ-Ý])/g,'Trofeo '); const n=JSON.parse(j); for(const q of Object.keys(s)) delete s[q]; Object.assign(s,n); s.nm45=1; return s; }
+function aggiorna(s){ nomi45(s); const v=S; S=s; GOV.adatta(); imposta(); if(s.round&&s.io) PAN.avanza(1); S=v; return s; }
 if (typeof module!=='undefined') Object.assign(globalThis,{getS:()=>S,getCAL:()=>CAL,mondo,serveT,simpT,sqO,pilMiei,NR,circ,r1,r2,rs,R,cl,gau,mkStaff,RK,liv,staff,imposta,mediaT,quota,C,T0,S_:0,prog,nuova,qualifica,aggiorna,tratta,firma,atteso,simpatia,disponibile,nuovaGara,giro,posizioni,gv,giriGara,classGara,finisciGara,finisciSprint,avanti,avvia,monta,costruisci,attivita,posSq,capLibero,mediaAuto,slotProg,nuovoAnno,eff,intesaMedia,applica,epi,fxTesto});

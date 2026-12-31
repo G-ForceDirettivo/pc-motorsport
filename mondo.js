@@ -1,10 +1,10 @@
-// Le altre serie che vivono in parallelo, il vivaio dei piloti, gli equipaggi WEC e gli sponsor.
+// Le altre serie che vivono in parallelo, il vivaio dei piloti, gli equipaggi Endurance e gli sponsor.
 const cogno=d=>d.eq?d.nome:d.nome.split(' ').slice(1).join(' ')||d.nome;
 const pilMiei=()=>T0().drv.flatMap(d=>S.drv[d].eq||[d]);
 function metti(slot,id){ if(C().wec){ const e=S.drv[T0().drv[Math.floor(slot/3)]]; e.eq[slot%3]=id; agg(e.id); } else T0().drv[slot]=id; }
 // l'equipaggio prende la media dei suoi tre piloti
 function agg(id){ const e=S.drv[id],q=e.eq.map(x=>S.drv[x]),m=k=>q.reduce((a,x)=>a+x[k],0)/3; for(const k of ['ritmo','duello','gomme','bagn','mor']) e[k]=Math.round(m(k)*10)/10; }
-const cresce=v=>v>0&&S.io.rep>C().tetto?v*.25:v; // in F3 e F2 la fama arriva fino a un certo punto
+const cresce=v=>v>0&&S.io.rep>C().tetto?v*.25:v; // in Serie Tre e Serie Due la fama arriva fino a un certo punto
 const flat=t=>t.drv.flatMap(d=>S.drv[d]&&S.drv[d].eq||[d]);
 const serieDi=id=>Object.keys(CAT).find(k=>mondo(k).some(t=>flat(t).includes(id))||(k===S.cat?S.liberi:S.lib[k]||[]).includes(id));
 const inUso=(id,soloSq)=>Object.keys(CAT).some(k=>mondo(k).some(t=>flat(t).includes(id))||!soloSq&&(k===S.cat?S.liberi:S.lib[k]||[]).includes(id));
@@ -13,7 +13,7 @@ function genPil(k,lv=.5){ const c=CAT[k],f=R()<.16,id='g'+(++S.uid),us=new Set(O
   S.drv[id]={id,nome:n,naz:pick(NAZ),eta,ritmo:ri,duello:st(),gomme:st(),bagn:st(),sal:Math.max(.01,r2((SALK[k][0])+Math.pow(cl((ri-c.pil[0])/(c.pil[1]-c.pil[0]),0,1.1),SALK[k][2])*SALK[k][1]*(k==='f1'?.3:.9))),con:1+Math.floor(R()*2),mor:65,pun:0,vitt:0,g:f?'f':'m',
     pot:Math.round(cl(ri+(eta<25?4+R()*(k==='f3'?27:k==='f2'?18:6):0),ri,96)),sig:siglaL(n.split(' ').pop()),look:look(R)}; return id; }
 let nEq=0; function genEq(ids,num){ const id='e'+(++S.uid); S.drv[id]={id,eq:ids,nome:'N. '+num,naz:'',sig:'#'+num,eta:30,pun:0,vitt:0,sal:0,con:9,look:[0,0,0]}; agg(id); return id; }
-function creaMondi(){ // F2, F3 e WEC nascono insieme alla F1
+function creaMondi(){ // S2, S3 e Endurance nascono insieme alla Serie Uno
   for(const k of ['f3','f2','wec']){ const q=SQ2[k]; const num=[7,8,15,16,50,51,5,6,93,94,2,3,35,36,38,12,20,99];
     S.mondi[k]=q.map((t,i)=>{ const L=t[4],sp=CAT[k].dev<.7,a=()=>Math.round(cl((sp?74+(L-72)*.5:77+(L-77)*.82)+gau(R)*1.5,50,95)),lv=(L-64)/(k==='wec'?27:21),st=Math.round(k==='wec'?L-3:58+(L-65)*.9);
       const o={nome:t[0],naz:t[1],col:t[2],acc:t[3],auto:[a(),a(),a(),a()+3],st,box:st+Math.round(gau(R)*2),ip:st+Math.round(gau(R)*2),drv:[],pun:0,vitt:0,pod:0}; for(let j=0;j<2;j++) o.drv.push(k==='wec'?genEq([genPil(k,lv),genPil(k,lv*.9),genPil(k,lv*.8)],num[i*2+j]):genPil(k,lv*.85)); livreaSp(o); return o; });
