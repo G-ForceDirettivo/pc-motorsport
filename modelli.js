@@ -1,12 +1,12 @@
 // Modelli 3D curati: monoposto, persone, alberi. Superfici curve con normali morbide, costruite in codice.
 const mix=(a,b,t)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),t).getHexString();
-const PELLE=['#f3d3ba','#efc7a0','#d9a273','#a86f47','#6e4630'],CAPEL=['#1b1614','#5b2f1d','#c99a4b','#8b8d93','#7a3b1c','#2b1a14'];
+const PELLE=['#f3d3ba','#efc7a0','#d9a273','#a86f47','#6e4630'],CAPEL=['#1b1614','#5b2f1d','#c99a4b','#8b8d93','#7a3b1c','#2b1a14','#e6d3a3','#a5532a','#d9dbe0','#4a4d55'];
 // ogni persona ha un viso suo, sempre lo stesso: i tratti nascono dal nome e invecchiano con lei
 const FEMM=new Set('Lena Sofia Aiko Chiara Emma Aya Lina Bianca Marta'.split(' ')),donna=p=>p.g?p.g==='f':FEMM.has((p.nome||'').split(' ')[0]);
 const volto=p=>{ const n=(p.nome||'')+(p.cogn||''); let q=[...n].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619),2166136261)>>>0; const f=()=>{ q=(q+0x6D2B79F5)|0; let t=Math.imul(q^q>>>15,q|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; for(let i=0;i<3;i++) f(); const k=m=>Math.floor(f()*m),w=donna(p),e=p.eta||30,l=[...(p.look||[k(5),k(6),k(3)])]; if(p.naz&&l[0]>2&&!['BRA','USA','GBR','FRA','NED'].includes(p.naz)&&f()<.8) l[0]=p.naz==='JPN'?1:k(2); const asia=p.naz==='JPN'||/^(Yuki|Akira|Kenji|Kaito|Hiroto|Jun)\b/.test(p.nome||''); if(asia&&l[0]>2) l[0]=1; if(asia) l[1]=0;
  const v={w,e,asia,pelle:mix(PELLE[l[0]],['#ffdcc8','#c98f63','#8d5a3a'][k(3)],f()*.22),viso:k(5),occhi:['#4a2f1c','#6b4a2a','#3f6b4a','#4b78a8','#6f8791','#2a1d15'][l[0]>2?[0,1,5][k(3)]:k(6)],sopr:k(4),naso:k(5),bocca:k(5),len:f()<.22&&l[0]<3&&e<36,riga:f()<.5,mod:k(4)};
  v.cap=w?[ 'liscio','caschetto','coda','chignon','ricci','cortoF','frangia'][k(7)]:e>44&&f()<.45?['calvo','stempiato'][k(2)]:['corto','rasato','ciuffo','riccio','mosso','spazzola','riga','lungo','afro'][k(9)]; if(v.cap==='afro'&&l[0]<2) v.cap='riccio';
- const base=[...CAPEL,'#a5532a','#d8b06a','#3a2a20'][k(9)]; v.capelli=l[0]>2&&['#c99a4b','#d8b06a','#a5532a','#7a3b1c'].includes(base)?'#1b1614':base; if(e<38&&base==='#8b8d93') v.capelli='#4a2f1c'; if(e>42) v.capelli=mix(v.capelli,'#b9bcc2',Math.min(.9,(e-42)/26*(.5+f()*.8)));
+ const base=[...CAPEL.slice(0,6),'#a5532a','#d8b06a','#3a2a20'][k(9)]; v.capelli=l[0]>2&&['#c99a4b','#d8b06a','#a5532a','#7a3b1c'].includes(base)?'#1b1614':base; if(e<38&&base==='#8b8d93') v.capelli='#4a2f1c'; if(e>42) v.capelli=mix(v.capelli,'#b9bcc2',Math.min(.9,(e-42)/26*(.5+f()*.8)));
  v.barba=w||e<21?0:[0,0,0,1,1,2,3,4,5][k(9)]; v.occh=f()<(e>45?.5:.2)?1+k(3):0; v.cuffia=f()<.45; if(v.asia){ v.occhi='#2a1d15'; if(e<43) v.capelli='#1b1614'; } return v; };
 const MOD={
  // solido che segue sezioni ellittiche: s=[{x,y,z,w,h,e}] lungo z (o lungo x se asse='x'); e = squadratura della sezione

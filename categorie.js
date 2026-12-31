@@ -46,6 +46,6 @@ stratega:['Stratega di muretto','Hai vinto gare con una sosta al momento giusto.
 meccanico:['Capo meccanico','Sei cresciuto in officina. La squadra si fida di te da subito.',{lead:9,tec:6,str:4,aff:2,tal:4}],
 scout:['Talent scout','Hai girato mille piste minori con un taccuino in tasca.',{lead:5,tec:2,str:3,aff:5,tal:10}],
 militare:['Ex militare','Disciplina, sangue freddo e gente che ti segue.',{lead:9,tec:3,str:8,aff:2,tal:3}]};
-const VISN=['1','2','3','4','5','6'],ETAN=['Giovane','Adulto','Maturo'];
-const CAPN=['Corti','Rasati','Lunghi','Coda','Ricci','Ciuffo'],BARN=['Nessuna','Appena accennata','Piena','Baffi'],ABITN=['Divisa','Giacca','Giubbotto'],OCCN=['No','Da vista','Da sole'];
+const VISN=['1','2','3','4','5','6','7','8','9'],ETAN=['Giovane','Adulto','Maturo'];
+const CAPN=['Corti','Rasati','Lunghi','Coda','Ricci','Ciuffo','Pieni','Lunghi sciolti','Treccia','Calvo'],CAPNF=['Corti','Rasati','Lunghi','Coda','Ricci','Caschetto','Treccia','Pieni','Ciuffo','Calva'],BARN=['Nessuna','Appena accennata','Piena','Baffi'],ABITN=['Divisa','Giacca','Giubbotto'],OCCN=['No','Da vista','Da sole'];
 if (typeof module!=='undefined') Object.assign(globalThis,{ABIL,PASSATO,PISTE,mkP,AMB,CAT,ORE,SQ2,GTS,VOCI2,NP,CP,NAZ,SPAZI,SPON,BONUS,P10});
