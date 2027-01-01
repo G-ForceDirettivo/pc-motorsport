@@ -27,6 +27,13 @@ setInterval(guarda,1000);
 if('serviceWorker' in navigator){ navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(chiesto) location.reload(); });
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
   const segui=w=>{ if(!w) return; const f=()=>{ if(w.state==='installed'&&navigator.serviceWorker.controller){ attesa=w; rimandato=false; } }; f(); w.addEventListener('statechange',f); };
+  // tasto «Cerca aggiornamenti» nelle Opzioni: dice sempre com'è andata
+  window.AGG={ applica, async cerca(di){ const at=ms=>new Promise(k=>setTimeout(k,ms)),pronta=()=>di(gara()?'gara':'pronta');
+   if(attesa) return pronta(); if(!navigator.onLine) return di('rete'); di('cerco'); let v='';
+   try{ const q=await fetch('sw.js?t='+Date.now(),{cache:'no-store'}); if(!q.ok) throw 0; v=((await q.text()).match(/const V='(\w+)'/)||[])[1]||''; if(!v) throw 0; await r.update(); }catch(e){ return di(attesa?'pronta':'rete'); }
+   await at(400); const w=r.installing; if(!w&&!attesa) return di(await caches.has('pcm26-'+v)?'ultima':'arriva');
+   if(!attesa) di('scarico'); for(let i=0;i<600&&!attesa;i++){ if(w&&w.state==='redundant') return di('arriva'); await at(200); }
+   return attesa?pronta():di('rete'); } };
   segui(r.waiting); segui(r.installing); r.addEventListener('updatefound',()=>segui(r.installing));
   const cerca=()=>{ if(navigator.onLine) r.update().catch(()=>{}); }; setInterval(cerca,5*6e4); addEventListener('online',cerca); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) cerca(); }); }).catch(()=>{}); }
 })();
